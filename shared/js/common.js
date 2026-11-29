@@ -474,6 +474,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   function newLevel(){
     stopAuto();
     map = makeWorkshop();
+    if (currentSpec === 'kip' && typeof setupKipMap === 'function') setupKipMap(map);
+    if (currentSpec === 'ts' && typeof setupTsMap === 'function') setupTsMap(map);
     if (currentSpec === 'p' && typeof setupPMap === 'function') setupPMap(map);
     if (currentSpec === 'ksk' && typeof setupKskMap === 'function') setupKskMap(map);
     if (currentSpec === 'e' && typeof setupEMap === 'function') setupEMap(map);
@@ -495,7 +497,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     player.walkAmount = 0;
 
     // Выходная точка к СОТА
-    exitCell = (currentSpec === 'kip' || currentSpec === 'ts') ? { x: 20, y: 7 } : { x: 21, y: 6 };
+    exitCell = currentSpec === 'ts' ? { x: 11, y: 13 }
+      : currentSpec === 'kip' ? { x: 20, y: 7 } : { x: 21, y: 6 };
 
     // 5 специализированных рабочих мест (в точности по референсам)
     let defs = getStationDefs();
@@ -1098,7 +1101,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     // The building extends above and beside its entrance tile.
     const ex = exitCell.x * TILE + TILE / 2, ey = exitCell.y * TILE + TILE / 2;
     if (Math.abs(wx - ex) <= 62 && wy >= ey - 75 && wy <= ey + 20) return {...exitCell};
-    return { x: Math.floor(wx / TILE), y: Math.floor(wy / TILE) };
+    const floorY = currentSpec === 'ts' && window.unprojectTsY ? window.unprojectTsY(wy) : wy;
+    return { x: Math.floor(wx / TILE), y: Math.floor(floorY / TILE) };
   }
 
   canvas.addEventListener('pointerdown', e => {
@@ -2644,19 +2648,21 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     const px = c.x * TILE + TILE / 2;
     const py = c.y * TILE + TILE / 2;
     const done = !!c.done;
-    const hard = !!c.hard && !done;
+    const hard = !!c.hard && !done && currentSpec !== 'kip' && currentSpec !== 'ts';
     const pulse = 0.85 + Math.sin(now * 0.005 + c.seed) * 0.2;
     const stType = c.stationType ?? 0;
 
     ctx.save();
-    ctx.translate(px, py);
+    ctx.translate(px, currentSpec === 'ts' && window.projectTsY ? window.projectTsY(py) : py);
 
     // 1. Мягкая тень под основанием станции (шире, под 2.5D-верстак)
-    ctx.fillStyle = 'rgba(7,11,22,0.55)';
-    ctx.beginPath(); ctx.ellipse(0, 17, 56, 12, 0, 0, Math.PI * 2); ctx.fill();
+    if (currentSpec !== 'ts') {
+      ctx.fillStyle = 'rgba(7,11,22,0.55)';
+      ctx.beginPath(); ctx.ellipse(0, 17, 56, 12, 0, 0, Math.PI * 2); ctx.fill();
+    }
 
     // 2. Свечение активной зоны под станцией
-    if (!done){
+    if (!done && currentSpec !== 'ts'){
       const glowColor = hard ? '192, 132, 252' : (currentSpec === 'ts' ? '245, 158, 11' : '56, 189, 248');
       const g = ctx.createRadialGradient(0, 4, 6, 0, 4, 62);
       g.addColorStop(0, 'rgba(' + glowColor + ',' + (0.28 * pulse) + ')');
@@ -2675,15 +2681,20 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     }
 
     // 4. ПУЛЬСИРУЮЩИЙ ЗНАЧОК СВЕРХУ: [ ! ] ЕСЛИ НЕ ВЫПОЛНЕНО, [ ✓ ] ЕСЛИ СДАНО
-    const badgeY = -54 + Math.sin(now * 0.004 + c.seed) * 2.5;
+    const badgeTop = currentSpec === 'ts'
+      ? -43
+      : currentSpec === 'kip' ? (stType === 0 ? -108 : -94) : -54;
+    const badgeY = badgeTop + Math.sin(now * 0.004 + c.seed) * 2.5;
     ctx.save();
     if (!done){
       // Золотистый ореол
       const bg = ctx.createRadialGradient(0, badgeY, 2, 0, badgeY, 18);
       bg.addColorStop(0, hard ? 'rgba(192, 132, 252, 0.55)' : 'rgba(245, 158, 11, 0.55)');
       bg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = bg;
-      ctx.beginPath(); ctx.arc(0, badgeY, 18, 0, Math.PI * 2); ctx.fill();
+      if (currentSpec !== 'ts') {
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.arc(0, badgeY, 18, 0, Math.PI * 2); ctx.fill();
+      }
 
       // Кружок бейджа
       ctx.fillStyle = '#0f141d';
@@ -2711,8 +2722,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     // Shared KSK-style nameplate for every laboratory.
     const titleText = c.title || ('Станция ' + (stType + 1));
     ctx.save();
-    ctx.font = 'bold 10px monospace';
-    const plateW = Math.max(170, Math.min(250, ctx.measureText(titleText).width + 20));
+    ctx.font = currentSpec === 'kip' ? 'bold 10px "Trebuchet MS", sans-serif' : 'bold 10px monospace';
+    const plateW = currentSpec === 'ts' ? 170 : currentSpec === 'kip' ? 190 : Math.max(170, Math.min(250, ctx.measureText(titleText).width + 20));
     const lines = [];
     let line = '';
     for (const word of titleText.split(/\s+/)) {
@@ -2723,7 +2734,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       } else line = next;
     }
     if (line) lines.push(line);
-    const plateY = 32, plateH = 21 + Math.max(0, lines.length - 1) * 13;
+    const plateY = currentSpec === 'kip' ? 44 : currentSpec === 'ts' ? 26 : 32, plateH = 21 + Math.max(0, lines.length - 1) * 13;
     ctx.fillStyle = '#0b1b2be8';
     ctx.fillRect(-plateW / 2, plateY, plateW, plateH);
     ctx.fillStyle = done ? '#58c7aa' : '#c2a458';
@@ -3007,23 +3018,32 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
 
   function skImageReady(sk){ return null; }
 
+  const SPECIALIST_APPEARANCES = {
+    kip_metrolog: { cloth: '#167c83', dark: '#10444e', light: '#58e0ce' },
+    ts_engineer: { cloth: '#526e91', dark: '#293d5d', light: '#a8c6df' },
+    e_relay: { cloth: '#a35436', dark: '#553328', light: '#f1b969' },
+    reu_mounter: { cloth: '#c2b7eb', dark: '#66558c', light: '#eee8ff' }
+  };
+
   function drawITPixelBody(g, sk, now, wave, gait){
     const front = sk.id === 'p_front', devops = sk.id === 'p_devops';
     const electricInstaller = sk.id === 'e_electrician', electricAdjuster = sk.id === 'e_relay', electricEngineer = sk.id === 'e_chief';
     const reuDeveloper = sk.id === 'reu_mounter', reuAssembler = sk.id === 'reu_tuner', reuTester = sk.id === 'reu_engineer';
     const builder = sk.id === 'ksk_builder' || electricInstaller, admin = sk.id === 'ksk_sysadmin', network = sk.id === 'ksk_net';
     const thermal = sk.id === 'ts_master', designer = sk.id === 'ts_engineer', boiler = sk.id === 'ts_boiler';
+    const plcProgrammer = sk.id === 'kip_metrolog';
+    const specialist = SPECIALIST_APPEARANCES[sk.id];
     const instrument = sk.id === 'kip_tech' || designer || electricAdjuster, automation = sk.id === 'kip_metrolog' || reuDeveloper || reuTester, calibrator = sk.id === 'kip_asu' || boiler || electricInstaller || electricEngineer;
     const amount = gait?.walkAmount || 0, phase = gait?.walkPhase || 0;
     const step = Math.sin(phase) * amount;
     const ink = '#121c2b', skin = '#ffd5a0', shade = '#d99c6b';
-    const cloth = reuAssembler ? '#1b57a6' : automation ? '#e2eaf0' : calibrator ? '#f39625' : instrument || thermal ? '#1264a7' : builder ? '#2455a2' : network ? '#174593' : front ? '#6337dc' : devops ? '#17845c' : '#102c40';
-    const dark = automation ? '#93a6b5' : calibrator ? '#aa5417' : instrument || builder || network ? '#112b60' : front ? '#3d248c' : devops ? '#105c43' : '#081a29';
-    const light = automation ? '#ffffff' : calibrator ? '#ffe987' : instrument || builder || network ? '#5795cd' : front ? '#9664ff' : devops ? '#31b581' : '#47bde4';
+    const cloth = specialist?.cloth || (reuAssembler ? '#1b57a6' : automation ? '#e2eaf0' : calibrator ? '#f39625' : instrument || thermal ? '#1264a7' : builder ? '#2455a2' : network ? '#174593' : front ? '#6337dc' : devops ? '#17845c' : '#102c40');
+    const dark = specialist?.dark || (automation ? '#93a6b5' : calibrator ? '#aa5417' : instrument || builder || network ? '#112b60' : front ? '#3d248c' : devops ? '#105c43' : '#081a29');
+    const light = specialist?.light || (automation ? '#ffffff' : calibrator ? '#ffe987' : instrument || builder || network ? '#5795cd' : front ? '#9664ff' : devops ? '#31b581' : '#47bde4');
     const pixel = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
     g.save();
-    // Whole pixel offsets keep the small sprite crisp while it breathes.
-    g.translate(0, Math.round(Math.sin(now * .003) * .6 * (1 - amount) - Math.abs(Math.cos(phase)) * amount));
+    // Breathing belongs to portraits; in the department only legs animate.
+    g.translate(0, gait ? 0 : Math.round(Math.sin(now * .003) * .6));
 
     for (const side of [-1, 1]) {
       g.save(); g.translate(side * 4, 5); g.rotate(side * step * .55);
@@ -3045,7 +3065,23 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     pixel(-8, 4, 16, 2, dark);
     pixel(-3, -12, 6, 4, shade);
     pixel(-2, -12, 4, 3, skin);
-    if (front) {
+    if (plcProgrammer) {
+      pixel(-1, -9, 2, 14, '#a1eee3'); pixel(-7, -4, 5, 4, dark);
+      pixel(3, -5, 4, 3, '#d6edf2'); pixel(4, -5, 2, 1, '#23bd9c');
+      pixel(-8, 3, 16, 2, dark);
+    } else if (designer) {
+      pixel(-4, -10, 8, 5, '#e9e3d0'); pixel(-1, -7, 2, 11, dark);
+      pixel(-8, -6, 5, 6, '#b7c8d3'); pixel(-7, -5, 3, 3, '#466b91');
+      pixel(5, -7, 1, 5, '#ffe1a0');
+    } else if (electricAdjuster) {
+      pixel(-7, -9, 2, 13, '#f6c56c'); pixel(5, -9, 2, 13, '#f6c56c');
+      pixel(-9, -1, 18, 2, '#f0dbac'); pixel(-4, -7, 8, 4, dark);
+      pixel(-2, -6, 4, 2, '#dfe8ec');
+    } else if (reuDeveloper) {
+      pixel(-4, -10, 8, 14, '#392950'); pixel(-6, -9, 3, 9, light);
+      pixel(3, -9, 3, 9, light); pixel(4, -2, 3, 4, '#8a78b5');
+      pixel(5, -5, 1, 4, '#5ee6c3');
+    } else if (front) {
       pixel(-6, -10, 3, 3, light); pixel(3, -10, 3, 3, light);
       pixel(-3, -8, 1, 5, '#dbcaff'); pixel(2, -8, 1, 5, '#dbcaff');
       pixel(-5, 0, 10, 3, dark); pixel(-4, 0, 8, 1, '#7f4bee');
@@ -3074,12 +3110,16 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       pixel(-5, -2, 10, 3, '#07121d'); pixel(4, -5, 2, 2, '#80e8fa');
     }
 
-    // The free hand waves in the picker and swings during walking.
-    g.save(); g.translate(-10, -8); g.rotate(wave + step * .35);
+    // Only the picker can move the free hand.
+    g.save(); g.translate(-10, -8); g.rotate(wave);
     pixel(-3, 0, 5, 9, dark); pixel(-3, 1, 4, 6, cloth);
     pixel(-4, 8, 6, 5, shade); pixel(-4, 8, 5, 4, skin);
     pixel(-3, 6, 5, 2, light);
-    if (thermal) {
+    if (designer) {
+      pixel(-3, -3, 1, 13, '#f0c464'); pixel(-3, -5, 1, 2, '#31384b');
+    } else if (electricAdjuster) {
+      pixel(-3, -5, 2, 11, '#f16345'); pixel(-3, -9, 1, 5, '#d8e9ed');
+    } else if (thermal) {
       pixel(-4, -5, 2, 12, '#a9c3d4'); pixel(-5, -7, 4, 3, '#d4e6ef');
       pixel(-6, -9, 2, 3, '#d4e6ef'); pixel(-2, -9, 2, 3, '#d4e6ef');
       pixel(-4, 3, 2, 3, '#5a7b92');
@@ -3131,6 +3171,20 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       pixel(8, -21, 4, 6, '#29244d'); pixel(-11, -21, 2, 5, '#a17aff');
       pixel(9, -21, 2, 5, '#a17aff'); pixel(8, -15, 2, 3, '#8058d0');
       pixel(4, -13, 5, 1, '#344563'); pixel(3, -14, 2, 2, '#59d7ef');
+    } else if (plcProgrammer) {
+      pixel(-6, -28, 11, 3, '#2b2935'); pixel(-8, -25, 15, 2, '#3f3848');
+      pixel(-10, -23, 3, 7, '#263842'); pixel(8, -23, 3, 7, '#263842');
+      pixel(-10, -22, 1, 5, '#5ee0ce'); pixel(9, -22, 1, 5, '#5ee0ce');
+      pixel(6, -14, 4, 1, '#6cdad1');
+    } else if (electricAdjuster) {
+      pixel(-5, -29, 10, 2, '#b7c3ca'); pixel(-8, -27, 16, 6, '#7c909f');
+      pixel(-10, -21, 21, 2, '#d9e1e6'); pixel(-7, -22, 14, 2, '#ed9a44');
+      pixel(-7, -19, 14, 3, '#77bdd14d');
+    } else if (reuDeveloper) {
+      pixel(-5, -28, 10, 3, '#68412f'); pixel(-8, -25, 14, 3, '#4a302c');
+      pixel(-7, -23, 2, 3, '#4a302c'); pixel(5, -23, 2, 3, '#4a302c');
+      pixel(-7, -24, 14, 1, '#c9d8e4'); pixel(2, -25, 5, 4, '#6fc7db');
+      pixel(3, -24, 3, 2, '#dcf6ff');
     } else if (instrument) {
       pixel(-5, -29, 10, 2, '#ffffff'); pixel(-8, -27, 16, 6, '#dce5eb');
       pixel(-9, -24, 18, 4, '#dce5eb'); pixel(-11, -21, 23, 2, '#f9fcff');
@@ -3160,11 +3214,37 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       pixel(4, -22, 3, 2, '#beeee0');
     }
 
-    // The held item shares the arm transform, including during walking.
-    g.save(); g.translate(10, -8); g.rotate(-step * .25);
+    // The arm and equipment remain fixed while walking.
+    g.save(); g.translate(10, -8);
     pixel(-1, 0, 5, 10, dark); pixel(0, 1, 3, 6, cloth);
     pixel(0, 9, 5, 4, skin);
-    if (reuAssembler) {
+    if (plcProgrammer) {
+      pixel(5, -7, 19, 22, '#1d3b42'); pixel(6, -6, 17, 20, '#557477');
+      pixel(8, -4, 13, 7, '#0b2b35'); pixel(9, -3, 11, 5, '#228678');
+      for (let x = 8; x < 21; x += 3) {
+        pixel(x, 5, 2, 3, '#d8d7bb'); pixel(x, 11, 2, 2, '#99c6b9');
+      }
+      pixel(9, -1, 5, 1, '#8effd7'); pixel(8, 9, 13, 1, '#253b42');
+    } else if (designer) {
+      pixel(4, -1, 22, 15, '#206995'); pixel(5, 0, 20, 13, '#348bb1');
+      pixel(7, 2, 16, 1, '#c2eafa'); pixel(7, 10, 16, 1, '#c2eafa');
+      pixel(7, 2, 1, 9, '#c2eafa'); pixel(22, 2, 1, 9, '#c2eafa');
+      pixel(10, 4, 9, 1, '#f4dd9a'); pixel(10, 4, 1, 4, '#f4dd9a');
+      pixel(10, 7, 9, 1, '#f4dd9a'); pixel(18, 4, 1, 4, '#f4dd9a');
+      pixel(4, -2, 3, 17, '#e0e2d3'); pixel(5, -1, 1, 15, '#a6bdbd');
+    } else if (electricAdjuster) {
+      pixel(5, -5, 20, 19, '#e0a72e'); pixel(6, -4, 18, 17, '#66533b');
+      pixel(8, -2, 14, 9, '#132530');
+      for (let x = 0; x < 11; x++) pixel(9+x, 2 + (x % 4 < 2 ? -2 : 2), 1, 1, '#ffd76c');
+      pixel(9, 9, 3, 3, '#ed6841'); pixel(15, 9, 3, 3, '#94c4cd');
+      pixel(21, 9, 2, 3, '#dfd3aa');
+    } else if (reuDeveloper) {
+      pixel(4, -5, 23, 18, '#175c52'); pixel(5, -4, 21, 16, '#23866a');
+      pixel(11, 0, 10, 8, '#22303e'); pixel(13, 2, 6, 4, '#617d94');
+      for (let x = 11; x < 22; x += 2) { pixel(x, -2, 1, 2, '#cbd8ae'); pixel(x, 8, 1, 2, '#cbd8ae'); }
+      pixel(7, -2, 2, 4, '#e7c65c'); pixel(7, 5, 2, 4, '#5dc1dd');
+      pixel(23, 0, 2, 2, '#ea745d'); pixel(23, 5, 2, 4, '#c1d6b4');
+    } else if (reuAssembler) {
       pixel(5, 8, 20, 7, '#0b3856'); pixel(6, 8, 18, 2, '#227ab0');
       pixel(7, 10, 7, 3, '#f2b63c'); pixel(17, 11, 5, 2, '#13202c');
       pixel(17, -2, 3, 11, '#325e7a'); pixel(18, -5, 2, 4, '#a8c8d9');
@@ -3214,7 +3294,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       pixel(7, -6, 10, 20, '#101f31');
       for (const [cy, color] of [[-1, '#20cbe2'], [8, '#9554ff']]) {
         const ring = [[-2,-3],[0,-3],[2,-2],[3,0],[2,2],[0,3],[-2,2],[-3,0]];
-        ring.forEach(([x,y], n) => pixel(12+x, cy+y, 2, 2, (n + Math.floor(now / 140)) % 3 ? color : '#d5f4ff'));
+        ring.forEach(([x,y], n) => pixel(12+x, cy+y, 2, 2, (n + Math.floor((gait ? 0 : now) / 140)) % 3 ? color : '#d5f4ff'));
         pixel(11, cy, 3, 2, '#07111f');
       }
     } else if (network) {
@@ -3239,7 +3319,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       pixel(16, 5, 1, 1, '#55d7fa'); pixel(17, 6, 1, 1, '#55d7fa'); pixel(16, 7, 1, 1, '#55d7fa');
     }
     g.restore();
-    if (admin || automation || designer || electricAdjuster) {
+    if (admin || (automation && !plcProgrammer && !reuDeveloper)) {
       pixel(-6, -7, 18, 11, '#475e73'); pixel(-5, -6, 16, 9, '#23364a');
       pixel(-8, 4, 21, 2, '#91a8bc'); pixel(-2, 4, 6, 1, '#d2dce4');
       pixel(2, -4, 3, 1, '#d3e5ef'); pixel(1, -3, 1, 3, '#d3e5ef');
@@ -3256,7 +3336,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     const amount = gait?.walkAmount || 0;
     const phase = gait?.walkPhase || 0;
     const step = Math.sin(phase) * amount;
-    const bob = Math.sin(now * .003) * .5 * (1 - amount) - Math.abs(Math.cos(phase)) * 1.8 * amount;
+    const bob = gait ? 0 : Math.sin(now * .003) * .5;
     const outfit = sk.id === 'p_devops' ? 'vest' : (sk.outfit || 'workwear');
     const headgear = sk.headgear || 'helmet';
     const prop = sk.id === 'p_devops' ? 'server' : (sk.id === 'p_back' ? 'laptop' : (sk.prop || 'tablet'));
@@ -3342,14 +3422,13 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     g.fillStyle = sk.suitDark;
     g.save();
     g.translate(-bw / 2, bodyTop + 2);
-    g.rotate(wave + step * .35);
+    g.rotate(wave);
     g.beginPath(); g.roundRect(-3, 0, 4.5, 11, 2); g.fill();
     g.fillStyle = (outfit === 'hoodie' || outfit === 'labcoat') ? sk.skin : '#334155';
     g.beginPath(); g.arc(-0.7, 11, 2.5, 0, Math.PI * 2); g.fill();
     g.restore();
     g.save();
     g.translate(bw / 2, bodyTop + 2);
-    g.rotate(-step * .25);
     g.fillStyle = sk.suitDark;
     g.beginPath(); g.roundRect(-1.5, 0, 4.5, 11, 2); g.fill();
     g.fillStyle = (outfit === 'hoodie' || outfit === 'labcoat') ? sk.skin : '#334155';
@@ -3448,7 +3527,6 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     // Предмет в правой руке
     g.save();
     g.translate(bw / 2, bodyTop + 2);
-    g.rotate(-step * .25);
     g.translate(3, 5);
     if (prop === 'laptop'){
       // Ноутбук с синим светящимся экраном
@@ -3508,7 +3586,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   function drawMiner(now){
     const sk = currentSkin();
     ctx.save();
-    ctx.translate(player.x, player.y - 2);
+    const surfaceY = currentSpec === 'ts' && window.projectTsY ? window.projectTsY(player.y) : player.y;
+    ctx.translate(player.x, surfaceY - 2);
 
     ctx.globalAlpha = 0.35;
     ctx.fillStyle = '#000';
@@ -3517,6 +3596,9 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     ctx.fill();
     ctx.globalAlpha = 1;
 
+    if (currentSpec === 'ts' && player.y > 286 && player.y < 430) {
+      ctx.translate(0, -Math.abs(Math.sin(player.walkPhase)) * 2 * player.walkAmount);
+    }
     ctx.scale(player.dir, 1);
     drawSkinBody(ctx, sk, now, 0, player);
     ctx.restore();
@@ -3754,7 +3836,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   function drawTarget(now){
     if (!tapTarget || state !== 'playing') return;
     const cx = tapTarget.x * TILE + TILE / 2;
-    const cy = tapTarget.y * TILE + TILE / 2;
+    const targetY = tapTarget.y * TILE + TILE / 2;
+    const cy = currentSpec === 'ts' && window.projectTsY ? window.projectTsY(targetY) : targetY;
     const p = 0.5 + Math.sin(now * 0.006) * 0.5;
     ctx.save();
     ctx.globalAlpha = 0.45 + p * 0.4;
@@ -3781,7 +3864,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     if (now > speech.until){ speech = null; return; }
 
     const sx = (player.x - camX) * zoom;
-    const sy = (player.y - camY) * zoom - 42 * zoom;
+    const speechY = currentSpec === 'ts' && window.projectTsY ? window.projectTsY(player.y) : player.y;
+    const sy = (speechY - camY) * zoom - 42 * zoom;
 
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3828,7 +3912,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     const tCamX = (VW - viewW) / 2;
     const tCamY = (VH - viewH) / 2;
     camX = (cssW < 760 || cssH < 450) ? clamp(player.x - viewW / 2, 0, Math.max(0, VW - viewW)) : tCamX;
-    camY = (cssW < 760 || cssH < 450) ? (viewH < VH ? clamp(player.y - viewH / 2, 0, VH - viewH) : tCamY) : tCamY;
+    const cameraY = currentSpec === 'ts' && window.projectTsY ? window.projectTsY(player.y) : player.y;
+    camY = (cssW < 760 || cssH < 450) ? (viewH < VH ? clamp(cameraY - viewH / 2, 0, VH - viewH) : tCamY) : tCamY;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#080c14';
@@ -3847,6 +3932,12 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     );
 
     computeBrightness(now);
+
+    if (currentSpec === 'kip' && typeof drawKipRoom === 'function') {
+      drawKipRoom(now);
+    } else if (currentSpec === 'ts' && typeof drawTsRoom === 'function') {
+      drawTsRoom(now);
+    } else {
 
     // 1. Плиточный пол цеха (y = 2..13, x = 1..21)
     for (let y = 2; y < H - 1; y++){
@@ -3877,6 +3968,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     }
 
     // 5. Выходная золотая дверь на правой стене: К СОТЕ >>
+    }
     drawExit(now);
 
     // 6. Расходники / бонусы в цеху
@@ -3887,6 +3979,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
 
     // 8. Мастер (персонаж в спецодежде выбранной специальности)
     drawMiner(now);
+    if (currentSpec === 'ts' && typeof window.drawTsForeground === 'function') window.drawTsForeground();
 
     // 9. Частицы
     drawParticles(1 / 60, now);
