@@ -1,0 +1,5 @@
+{
+  "asset": "it-office-selection.png",
+  "generator": "image_gen.imagegen (built-in)",
+  "prompt": "Create a wide 16:9 cinematic realistic 3D illustration background asset for a dark IT career game character selection web page. A modern cozy developer office at night, desk on the RIGHT side with dual monitors showing abstract code and a modern college building, warm pendant desk lamp, black office chair, headphones, plain dark mug, plants at upper right, server rack blue lights in background. Navy graphite palette and warm amber lights. LEFT HALF deliberately dark low-detail empty navy shadows for UI overlay. Lower half also dark. No people, no text, no logos, no buttons, no interface. Crisp premium game environment. Save the generated asset and include its local filesystem path in output hint if possible."
+}

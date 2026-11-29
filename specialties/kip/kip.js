@@ -3,7 +3,7 @@ window.registerMinigame = window.registerMinigame || function(id, cfg){ window.M
 window.STATION_RENDERERS = window.STATION_RENDERERS || {};
 window.registerStationRenderer = window.registerStationRenderer || function(spec, fn){ window.STATION_RENDERERS[spec] = fn; };
 /* ============================================================
-   СОТА — Логика специальности КИПиА (15.01.37)
+   СОТА — Логика специальности КИП (15.01.37)
    Мини-игры: Калибровка 4-20 мА, Монтаж клеммной схемы, ПИД-регулятор
    2.5D Станки: drawKIPStation
    ============================================================ */
@@ -37,7 +37,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
   }
 
   /* ============================================================
-     Мини-игра «Монтаж схемы КИПиА» (wires)
+     Мини-игра «Монтаж схемы КИП» (wires)
      ============================================================ */
   const WIRES_CFG = {
     TIME_MS: 25000,
@@ -79,7 +79,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
       term.classList.remove('selected', 'connected');
     });
 
-    el('wiresBannerTitle').textContent = 'Монтаж клеммной схемы КИПиА';
+    el('wiresBannerTitle').textContent = 'Монтаж клеммной схемы КИП';
     el('wiresBannerText').textContent =
       'Для ввода нового датчика в эксплуатацию соедините провода линии датчика (+24V, Сигнал 4–20 мА, Экран) с клеммной колодкой шкафа автоматики! Награда: +' + WIRES_CFG.REWARD + ' очков.';
     const btn = el('wiresStartBtn');
@@ -234,7 +234,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
       else if (sfx.good) sfx.good();
       flash = 0.55; flashColor = '34,197,94';
 
-      el('wiresBannerTitle').textContent = 'Схема КИПиА собрана безошибочно!';
+      el('wiresBannerTitle').textContent = 'Схема КИП собрана безошибочно!';
       el('wiresBannerText').textContent =
         'Все цепи (+24V, AI-1, PE) подключены правильно. Питание подано, сигнал стабилен! Награда: +' + WIRES_CFG.REWARD + ' очков.';
     } else {
@@ -577,7 +577,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
 
 
   /* ============================================================
-     Логика калибровки токовой петли 4-20 мА (КИПиА)
+     Логика калибровки токовой петли 4-20 мА (КИП)
      ============================================================ */
   function startCalibEvent(){
     cleanupCalib();
@@ -872,7 +872,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
     g.fillText('мА · 4-20 mA · КЛАСС 0.5', cx, cy - 65);
     g.fillStyle = '#0284c7';
     g.font = 'bold 10px sans-serif';
-    g.fillText('СОТА КИПиА · КАЛИБРАТОР', cx, cy - 48);
+    g.fillText('СОТА КИП · КАЛИБРАТОР', cx, cy - 48);
 
     // Стрелка индикатора
     const needleVal = clamp(calibGame.currentVal, 0, 24);
@@ -900,10 +900,10 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
 
 
   /* ============================================================
-     2.5D Отрисовка станков КИПиА
+     2.5D Отрисовка станков КИП
      ============================================================ */
     /* ============================================================
-     2.5D Отрисовка станков КИПиА (в точности по референсу)
+     2.5D Отрисовка станков КИП (в точности по референсу)
      0: Контрольно-измерительные приборы
      1: Диагностика и наладка оборудования
      2: Исполнительные механизмы и приводы (стеклянный бокс)
@@ -1544,12 +1544,12 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
 
 
 /* ============================================================
-   Регистрация мини-игр и 2.5D оборудования КИПиА
+   Регистрация мини-игр и 2.5D оборудования КИП
    ============================================================ */
 if (window.registerMinigame) {
   registerMinigame('meter', { name: 'проверка цепей мультиметром', start: startMeterEvent, cleanup: cleanupMeter });
   registerMinigame('calib', { name: 'калибровка токовой петли 4–20 мА', start: startCalibEvent, cleanup: cleanupCalib });
-  registerMinigame('wires', { name: 'монтаж клеммной схемы КИПиА', start: startWiresEvent, cleanup: cleanupWires });
+  registerMinigame('wires', { name: 'монтаж клеммной схемы КИП', start: startWiresEvent, cleanup: cleanupWires });
   registerMinigame('pid',   { name: 'настройка ПИД-регулятора давления', start: startPidEvent, cleanup: cleanupPid });
   registerMinigame('scope', { name: 'диагностика сигнала осциллографом', start: startScopeEvent, cleanup: cleanupScope });
 }

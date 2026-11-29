@@ -502,6 +502,20 @@ body::before {
 
 /* Узкие экраны: отдельные крупные кнопки выбора без мелких SVG-мишеней. */
 .mobile-spec-list { display: none; }
+
+/* Match the game shell while preserving the specialty colors. */
+body { background: radial-gradient(ellipse at 12% 0%, #202b39, transparent 48%), radial-gradient(ellipse at 95% 100%, #2b2119, transparent 45%), #0b0e13; }
+.top-brand-bar { border-radius: 14px; background: linear-gradient(120deg, #1c222b, #16191f); border-color: #333a44; box-shadow: 0 8px 24px #0003; }
+.header h1 { letter-spacing: -.035em; line-height: 1.15; }
+.header .sub { color: #a3a5ae; line-height: 1.7; max-width: 650px; margin-inline: auto; }
+.academy-badge { border-radius: 8px; }
+.action-panel { border-radius: 20px; background: linear-gradient(145deg, #20252df5, #14181ff5); box-shadow: 0 20px 56px #0005, inset 0 1px 0 #ffffff0a; }
+.panel-desc { color: #adb3bf; }
+.btn-play { border-radius: 11px; min-height: 46px; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #ffdb9e; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 @media (max-width: 760px) {
   body { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
   .main-wrap { gap: 18px; min-width: 0; }

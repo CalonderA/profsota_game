@@ -12,6 +12,18 @@ window.openKskService=function(done,cancel){
   <div class="pc-title"><h2>Сервисная мастерская</h2><p>Ремонт и обслуживание ПК</p></div>
   <button data-act="exit" class="pc-close ksk-minigame-exit" type="button" aria-label="&#1047;&#1072;&#1082;&#1088;&#1099;&#1090;&#1100; &#1084;&#1080;&#1085;&#1080;-&#1080;&#1075;&#1088;&#1091;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  </header>
+ <aside class="pc-help-card" aria-label="Подсказка по ремонту">
+  <svg class="pc-help-art" viewBox="0 0 160 96" aria-hidden="true">
+   <rect x="1" y="1" width="158" height="94" rx="14" fill="#181923" stroke="#ffffff12"/>
+   <path d="M12 25h24v46H12m136-46h-24v46h24" fill="none" stroke="#625775"/>
+   <rect x="49" y="17" width="62" height="62" rx="12" fill="#302b3d" stroke="#a28ac9"/>
+   <circle cx="80" cy="48" r="23" fill="#191b27" stroke="#7b728d"/>
+   <g class="pc-help-fan"><path d="M80 44q-18-24-21-5 0 11 17 11M84 48q24-18 5-21-11 0-11 17M80 52q18 24 21 5 0-11-17-11M76 48q-24 18-5 21 11 0 11-17" fill="#9482b1"/></g>
+   <circle cx="80" cy="48" r="5" fill="#d2c2e9"/>
+   <circle cx="112" cy="75" r="12" fill="#263d35" stroke="#82c9a7"/><path d="m106 75 4 4 8-9" fill="none" stroke="#a5e5bf" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <div class="pc-help-copy"><span class="pc-help-label">СЛЕДУЮЩЕЕ ДЕЙСТВИЕ</span><h3 class="pc-help-title">Как обслужить ПК</h3><p class="pc-help-text">Выбирай инструмент и применяй его к подсвеченной детали.</p></div>
+ </aside>
  <div class="pc-tutorial" role="status" aria-live="polite" aria-atomic="true">
   <strong class="pc-hint-title"></strong><p id="pc-instruction" class="pc-instruction"></p><button data-act="hint" aria-controls="pc-instruction" aria-expanded="false">Подсказка</button>
  </div>
@@ -61,18 +73,19 @@ window.openKskService=function(done,cancel){
   if(s.verified)return ui('success','Ремонт завершён! Процессор остыл с 95 до 52 °C при той же нагрузке. Вернитесь в комнату КСК.','[data-act="finish"]');
   if(testing)return ui('testing','Идёт повторная диагностика. Следите за снижением температуры процессора.','.temperature');
   if(!s.diagnosed)return ui('diagnose','Нажми на кнопку «Запустить диагностику». Она измерит температуру комплектующих.','[data-act="diagnose"]');
-  if(!s.inspect)return ui('inspect','Температура процессора слишком высокая — 95 °C. Необходимо проверить систему охлаждения. Нажми «Осмотреть».','[data-act="inspect"]');
+  if(!s.inspect)return ui('inspect','Температура процессора слишком высокая — 95 °C. Нажми кнопку «Осмотреть ПК» под системным блоком.','[data-act="inspect"]');
   if(!s.cause)return ui('cause','Пыль мешает отводу тепла, а термопаста передаёт тепло от процессора к кулеру. Выбери причину «Пыль и термоинтерфейс».','[data-cause="1"]');
   const repaired=clean()&&s.installed&&!s.screws&&s.cable;
   if(!repaired){
    if(s.on)return ui('off','Перед обслуживанием выключи компьютер кнопкой «Выключить ПК».','[data-act="power"]');
-   if(s.plug)return ui('unplug','Теперь отключи питание. Только после этого можно касаться деталей.','[data-act="plug"]');
+   if(s.plug)return ui('unplug','Нажми кнопку «Отключить питание» под системным блоком. После этого можно приступать к чистке.','[data-act="plug"]');
   }
   if(!clean()){
-   if(tool!=='air'&&tool!=='brush')return select('brush','Возьми инструмент для очистки — антистатическую кисть. Можно также использовать сжатый воздух.');
+   if(tool!=='air'&&tool!=='brush')return select('brush','Нажми на инструмент «Кисть» в нижней панели. Затем очистим пыль по одному подсвеченному участку.');
    if(tool==='air'&&!held)return ui('hold','Перед продувкой нажми «Фиксатор вентилятора»: он удержит лопасти и не даст им раскручиваться.','[data-act="hold"]');
    const index=s.dust.findIndex(v=>v>.01),[x,y]=dustPos(index);
-   return part('dust-'+index,'Наведи инструмент на подсвеченные загрязнения. Зажми кнопку мыши или палец и води по пыли, пока она не исчезнет. Простой щелчок не очищает.',[x-20,y-17,40,34]);
+   const cleared=s.dust.filter(v=>v<=.01).length;
+   return part('dust-'+index,`Наведи ${tool==='air'?'баллон':'кисть'} на участок со стрелкой. Зажми кнопку мыши или палец и води по пыли до её исчезновения. Затем переходи к следующему подсвеченному участку. Очищено: ${cleared} из ${s.dust.length}.`,[x-20,y-17,40,34]);
   }
   if(!s.installed&&!s.removed){
    if(s.cable){
@@ -152,6 +165,15 @@ window.openKskService=function(done,cancel){
   q('.pc-instruction').textContent=step.text;
   const titles={diagnose:'Запусти диагностику',inspect:'Осмотри систему охлаждения',cause:'Определи причину перегрева',off:'Выключи компьютер',unplug:'Отключи питание',hold:'Зафиксируй вентилятор',disconnect:'Отсоедини кабель кулера',remove:'Сними кулер','wipe-cpu':'Протри процессор','wipe-base':'Протри основание кулера',apply:'Нанеси термопасту',install:'Установи кулер',connect:'Подключи кабель кулера',plug:'Подключи питание',on:'Включи компьютер',retest:'Проверь результат ремонта',testing:'Проверка под нагрузкой',success:'Ремонт завершён'};
   q('.pc-hint-title').textContent=titles[step.id]||toolActions[step.id.slice(5)]||(step.id.startsWith('dust-')?'Удали подсвеченную пыль':step.id.startsWith('unscrew-')?'Открути подсвеченный винт':'Закрепи кулер');
+  q('.pc-help-title').textContent=q('.pc-hint-title').textContent;
+  q('.pc-help-text').textContent=step.text;
+  const stage=['diagnose','inspect','cause'].includes(step.id)?1
+   :['off','unplug'].includes(step.id)?2
+   :!clean()?3
+   :['plug','on','retest','testing','success'].includes(step.id)?5:4;
+  q('.pc-help-label').textContent=`ЭТАП ${stage} ИЗ 5 · ${['Диагностика','Отключение питания','Чистка от пыли','Замена термопасты','Проверка результата'][stage-1]}`;
+  q('.pc-help-card').dataset.stage=String(stage);
+  if(step.id.startsWith('dust-'))q('.pc-help-title').textContent=`Очисти участок ${s.dust.filter(v=>v<=.01).length+1} из ${s.dust.length}`;
   const card=q('.pc-tutorial');
   card.dataset.step=step.id;
   // Restart only the reveal animation; advancing always requires a game action.

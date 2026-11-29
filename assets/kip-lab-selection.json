@@ -1,0 +1,5 @@
+{
+  "asset": "kip-lab-selection.png",
+  "generator": "image_gen.imagegen (built-in)",
+  "prompt": "Create a wide 16:9 premium cinematic realistic 3D game environment background for an industrial instrumentation college laboratory. LEFT 65 percent dark empty low-detail navy wall and floor reserved for UI overlay. RIGHT 35 percent an instrumentation and control laboratory: dark blue wall, orange and blue industrial pipes, analog pressure gauge, a grey control cabinet with small cyan waveform display and green indicator buttons, workbench with a monitor showing a process control schematic, warm amber task lamp, black chair at lower right, potted plant upper right, cold cyan ceiling light. A glowing cyan neon pressure gauge icon beside the EXACT Cyrillic letters «КИП» on wall upper right. Use only these three letters, no additional letters. Dark graphite/navy palette with amber and electric blue lighting. No people, no characters, no UI, no cards, no buttons, no other text. Brightest details far right, full bleed background. Return generated local image path in output hint."
+}

@@ -22,6 +22,19 @@ test('diagnosis explanation stays until the player inspects the computer',()=>{
  const g=setup();g.act('diagnose');assert.equal(g.hint(),'inspect');assert.match(g.instruction(),/95 \u00b0C/);g.act('hint');assert.equal(g.hint(),'inspect');g.act('inspect');assert.equal(g.hint(),'cause');
 });
 
+test('cleaning guide names each button and advances only after cleaning the marked area',()=>{
+ const g=setup();
+ assert.match(g.instruction(),/Нажми на кнопку «Запустить диагностику»/);
+ g.act('diagnose');assert.match(g.instruction(),/«Осмотреть ПК»/);
+ g.act('inspect');assert.match(g.instruction(),/«Пыль и термоинтерфейс»/);
+ g.click('cause','1');assert.match(g.instruction(),/«Выключить ПК»/);
+ g.act('power');assert.match(g.instruction(),/«Отключить питание»/);
+ g.act('plug');assert.match(g.instruction(),/«Кисть» в нижней панели/);
+ g.tool('brush');assert.equal(g.hint(),'dust-0');assert.match(g.instruction(),/Очищено: 0 из 60/);
+ g.tap(242,160);assert.equal(g.hint(),'dust-0');
+ g.rub(242,160);assert.notEqual(g.hint(),'dust-0');assert.match(g.instruction(),/Очищено: [1-9]\d* из 60/);
+});
+
 test('exit confirmation supports cancel, Escape and accepting exit',()=>{
  const g=setup();g.act('exit');assert.equal(g.cancelled(),0);
  g.cancelExit();assert.equal(g.cancelled(),0);

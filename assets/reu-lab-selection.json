@@ -1,0 +1,5 @@
+{
+  "asset": "reu-lab-selection.png",
+  "generator": "image_gen.imagegen (built-in)",
+  "prompt": "Wide 16:9 premium cinematic realistic 3D background for a Russian electronics laboratory game. LEFT 65 percent dark empty low-detail navy wall and floor reserved for readable UI overlay. RIGHT 35 percent clean electronics workbench: large oscilloscope with bright yellow waveform, soldering station with iron in stand, orange multimeter, green printed circuit boards, parts drawers with tiny electronic components, overhead shelf of test instruments, warm black task lamp, hanging green plant, cool cyan overhead strip light. On upper right wall a glowing cyan microchip icon beside exact Cyrillic letters «РЭУ», only these three letters. Navy graphite palette with cyan and amber highlights, full bleed realistic college laboratory. No people, no characters, no cards, no interface, no buttons, no other text. Brightest details far right. Return generated image local file path in output hint."
+}

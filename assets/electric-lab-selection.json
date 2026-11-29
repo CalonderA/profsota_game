@@ -1,0 +1,5 @@
+{
+  "asset": "electric-lab-selection.png",
+  "generator": "image_gen.imagegen (built-in)",
+  "prompt": "Wide 16:9 premium cinematic realistic 3D electrical engineering laboratory background. LEFT 65 percent empty very dark navy wall and floor reserved for game UI overlay. RIGHT 35 percent a realistic electricians workshop: tall grey electrical cabinets with small yellow lightning warning triangles, green indicator lamps, open distribution board showing neat circuit breakers and colored wiring, orange cable conduits, workbench with orange digital multimeter, insulated screwdrivers and coiled red cable, warm desk lamp, cool white ceiling strip light. On upper right wall a glowing cyan neon lightning bolt next to exact Russian text «Электрика». No other text. Navy graphite palette, cyan and amber lights, clean professional college laboratory, full bleed. No people, characters, UI, cards or buttons. Brightest detail on far right. Return image local filesystem path in output hint."
+}

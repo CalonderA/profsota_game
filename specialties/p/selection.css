@@ -1,0 +1,120 @@
+/* IT department entry screen, matching the supplied visual reference. */
+@keyframes selection-card-in {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes selection-glow {
+  0%, 100% { box-shadow: inset 0 0 0 1px #ffd28c88, inset 0 -3px 12px #ffb54833, 0 0 12px #ffb54844; }
+  50% { box-shadow: inset 0 0 0 1px #ffd28cbb, inset 0 -3px 20px #ffb54855, 0 0 24px #ffb54866; }
+}
+@keyframes selection-detail-in {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p-lab #startScreen .skinbtn { animation: selection-card-in .5s backwards; transition: transform .22s, border-color .22s, background-color .22s; }
+  .p-lab #startScreen .skinbtn:nth-child(2) { animation-delay: .09s; }
+  .p-lab #startScreen .skinbtn:nth-child(3) { animation-delay: .18s; }
+  .p-lab #startScreen .skinbtn.sel { animation: selection-card-in .5s backwards, selection-glow 3s .5s ease-in-out infinite; }
+  .p-lab #startScreen .skin-desc > :not(.skin-emblem) { animation: selection-detail-in .3s ease-out backwards; }
+  .p-lab #startScreen .skin-skills span { animation: selection-detail-in .35s ease-out backwards; }
+  .p-lab #startScreen .skin-skills span:nth-child(2) { animation-delay: .05s; }
+  .p-lab #startScreen .skin-skills span:nth-child(3) { animation-delay: .1s; }
+  .p-lab #startScreen .skin-skills span:nth-child(4) { animation-delay: .15s; }
+  .p-lab #startScreen.hidden .skinbtn { animation-play-state: paused; }
+}
+body.p-lab {
+  background: repeating-linear-gradient(120deg, transparent 0 210px, #23344720 210px 250px, transparent 250px 460px),
+    radial-gradient(ellipse at 70% 0, #1b2b3c, #0b1119 70%);
+}
+.p-lab #app { width: min(1460px, 100%); gap: 8px; }
+.p-lab #app > .brand-header-bar { padding: 0 18px 6px; min-height: 48px; }
+.p-lab #app .brand-header-title { font-size: 23px; letter-spacing: .02em; }
+.p-lab #app .brand-header-sub { font-size: 12px; }
+.p-lab #app .brand-header-tag { font-size: 14px; }
+.p-lab #app .brand-header-back { min-height: 42px; padding-inline: 18px; border-color: #4d7394; background: #121d2a; box-shadow: inset 0 0 0 1px #8bc9ff15; }
+.p-lab #app .hud { padding: 12px 28px; background: linear-gradient(110deg, #151e28e6, #101922f2); border-color: #415368; }
+.p-lab .stat { background: transparent; border: 0; border-left: 1px solid #ffffff1a; border-radius: 0; padding: 0 12px; font-size: 12px; letter-spacing: 0; text-transform: none; }
+.p-lab #app .hud .brand { text-transform: none; letter-spacing: 0; }
+.p-lab #stage { border-color: #3a4654; }
+.p-lab #startScreen {
+  padding: 0; align-items: flex-start;
+  background: linear-gradient(90deg, #0c151eed 0%, #0c151ec9 38%, #0c151e22 82%),
+    linear-gradient(0deg, #0c141efa 0%, #0c141ee0 20%, #0c141e12 75%),
+    url('../../assets/it-office-terminal.png') center right / cover no-repeat, #111c28;
+  backdrop-filter: none;
+}
+.p-lab #startScreen > .card {
+  width: 100%; max-width: none; margin: 0; padding: 24px 48px 20px;
+  background: transparent; border: 0; border-radius: 0; box-shadow: none;
+}
+.p-lab #startScreen .spec-banner { display: none; }
+.p-lab #startScreen h1 { color: #f1f4f8; background: none; text-shadow: 0 2px 14px #0005; font-size: clamp(26px, 2.7vw, 40px); padding-left: 52px; position: relative; }
+.p-lab #startScreen h1 span { color: #f5bb67; }
+.p-lab #startScreen h1::before { content: ''; position: absolute; left: 8px; top: 7px; width: 13px; height: 35px; transform: skew(-25deg); background: linear-gradient(90deg, #c28234, #ffd68b); box-shadow: 7px 0 0 #a66e2b, 0 0 25px #ffc15e55; }
+.p-lab #startScreen .sub { max-width: 610px; margin: 8px 0 22px 52px; color: #c3cad3; font-size: 14px; line-height: 1.5; }
+.p-lab #startScreen .skins-title { display: flex; align-items: center; gap: 12px; color: #f2f4f7; text-transform: none; font-size: 17px; letter-spacing: 0; margin-bottom: 14px; }
+.p-lab #startScreen .skins-title::before { content: '♙'; color: #f5bc65; font-size: 26px; line-height: 1; }
+.p-lab #startScreen .skins { max-width: 1020px; gap: 18px; margin-bottom: 18px; }
+.p-lab #startScreen .skinbtn { padding: 14px 18px !important; gap: 6px !important; border: 1px solid #59697a99; border-radius: 17px; background: linear-gradient(130deg, #28303b9c, #161d26db); box-shadow: inset 0 1px 0 #ffffff0a; overflow: hidden; }
+.p-lab #startScreen .skinbtn.sel { border-color: #ffc66f; background: linear-gradient(135deg, #6743274d, #20252bd9 65%, #71502855); box-shadow: inset 0 0 0 1px #ffd28c88, inset 0 -3px 12px #ffb54833, 0 0 12px #ffb54844; }
+.p-lab #startScreen .skin-status { position: absolute; top: 12px; right: 14px; border: 0; background: #ffffff08; padding: 4px 12px; text-transform: none; font-size: 11px; letter-spacing: 0; }
+.p-lab #startScreen .sel .skin-status { background: #d8a44c26; box-shadow: inset 0 0 0 1px #ffcc7740; }
+.p-lab #startScreen .skinbtn canvas { width: 112px !important; margin-top: 0; background: transparent; }
+.p-lab #startScreen .skin-btn-name { font-size: 17px !important; min-height: 24px; color: #edf2f8 !important; }
+.skin-summary { display: block; max-width: 250px; min-height: 42px; font-size: 13px; line-height: 1.5; color: #c0c5cd; font-weight: 400; }
+.skin-emblem, .skin-skills { display: none; }
+.p-lab #startScreen .skin-desc { position: relative; max-width: 1020px; min-height: 154px; padding: 18px 28px 18px 270px; overflow: hidden; border: 1px solid #73839677; border-left: 3px solid #f5bc65; border-radius: 22px; background: linear-gradient(120deg, transparent 90%, #e9ad4b1a 90% 93%, transparent 93%), linear-gradient(110deg, #223747e8, #0b1923df 85%); box-shadow: 0 8px 20px #0004; }
+.p-lab #startScreen .skin-desc .who { display: block; color: #ffd18b; font-size: 26px; line-height: 1.3; }
+.p-lab #startScreen .skin-desc .bio { font-size: 14px; margin-top: 6px; color: #b8c6d3; line-height: 1.6; }
+.p-lab #startScreen .skin-desc .say { display: none; }
+.p-lab #startScreen .skin-emblem { position: absolute; display: grid; place-items: center; left: 36px; top: 16px; bottom: 16px; width: 180px; transform: skew(-15deg); border: 1px solid #f5bc65; border-radius: 20px; background: linear-gradient(135deg, #98723b, #172b39 80%); overflow: hidden; }
+.p-lab #startScreen .skin-emblem canvas { display: block; width: 120px; height: 120px; transform: skew(15deg); image-rendering: pixelated; cursor: default; }
+.p-lab #startScreen .skin-skills { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.p-lab #startScreen .skin-skills span { padding: 6px 15px; border: 1px solid #637e92; background: #0b1a2566; color: #d3dfe9; font-size: 12px; line-height: 1.6; }
+.skin-skills span { padding: 1px 13px; border: 1px solid #c9d4e077; border-radius: 20px; color: #e0e5ed; font-size: 11px; line-height: 1.6; }
+.p-lab .start-guide { max-width: 1020px; margin-bottom: 14px; border-color: #ffffff0a; }
+.p-lab .start-guide summary { color: #d4dae2; font-weight: 600; font-size: 13px; }
+.p-lab #startScreen .btnrow { max-width: 1020px; gap: 24px; grid-template-columns: 1.1fr 1fr; }
+.p-lab #startScreen .btnrow .btn { min-height: 52px; font-size: 16px; border: 1px solid #ffe2a8; box-shadow: inset 0 0 0 1px #ffffff33, 0 0 24px #ffb94c22; }
+.p-lab #startScreen .btnrow .ghost { border-color: #72798188; background: linear-gradient(#2b323cbb, #1c232cbb); color: #e4e8ee; box-shadow: inset 0 1px 0 #ffffff11; }
+@media (min-width: 900px) and (max-height: 820px) {
+  .p-lab #startScreen > .card { padding-block: 18px; }
+  .p-lab #startScreen .sub { margin-bottom: 14px; }
+  .p-lab #startScreen .skinbtn canvas { width: 96px !important; }
+}
+@media (max-width: 900px) {
+  .p-lab #startScreen .skin-desc { padding-left: 174px; }
+  .p-lab #startScreen .skin-emblem { left: 24px; width: 116px; }
+  .p-lab #startScreen .skin-desc .who { font-size: 22px; }
+  .p-lab #startScreen > .card { padding: 24px; }
+  .p-lab #startScreen .skins { gap: 10px; }
+  .p-lab #startScreen .skinbtn { padding: 14px 10px !important; }
+  .p-lab #startScreen .skin-status { top: 8px; right: 8px; padding: 3px 8px; }
+  .p-lab #startScreen .skinbtn canvas { margin-top: 16px; }
+  .p-lab #startScreen .skin-btn-name { font-size: 14px !important; }
+  .p-lab #app .hud { padding: 10px; gap: 6px; }
+  .p-lab .stat { padding-inline: 6px; font-size: 10px; }
+}
+@media (max-width: 560px) {
+  .p-lab #app > .brand-header-bar { padding: 0 4px; }
+  .p-lab #app .brand-header-title { font-size: 16px; }
+  .p-lab #app .brand-header-back { min-height: 34px; }
+  .p-lab #startScreen > .card { padding: 22px 16px; }
+  .p-lab #startScreen h1 { padding-left: 30px; font-size: 27px; }
+  .p-lab #startScreen h1::before { left: 3px; width: 8px; height: 28px; box-shadow: 4px 0 0 #a66e2b; }
+  .p-lab #startScreen .sub { margin-left: 30px; font-size: 12px; }
+  .p-lab #startScreen .skins { grid-template-columns: 1fr; }
+  .p-lab #startScreen .skinbtn { display: grid !important; grid-template-columns: 82px 1fr; text-align: left; column-gap: 14px !important; padding: 16px 14px !important; }
+  .p-lab #startScreen .skinbtn canvas { grid-column: 1; grid-row: 1 / 3; width: 82px !important; margin: 0; }
+  .p-lab #startScreen .skin-btn-name { grid-column: 2; align-self: end; justify-content: flex-start; text-align: left !important; margin-top: 18px; }
+  .p-lab .skin-summary { grid-column: 2; align-self: start; font-size: 12px; min-height: 0; }
+  .p-lab #startScreen .skin-desc { padding: 16px; }
+  .p-lab #startScreen .skin-emblem { position: relative; float: left; left: auto; top: auto; bottom: auto; width: 86px; height: 96px; margin: 0 18px 10px 4px; border-radius: 12px; }
+  .p-lab #startScreen .skin-emblem canvas { width: 90px; height: 90px; }
+  .p-lab #startScreen .skin-desc .who { font-size: 19px; }
+  .p-lab #startScreen .skin-desc .bio { font-size: 12px; }
+  .p-lab #startScreen .skin-skills { clear: both; padding-top: 4px; }
+  .p-lab #startScreen .btnrow { grid-template-columns: 1fr; gap: 10px; }
+  .p-lab #startScreen { background-position: center; }
+}

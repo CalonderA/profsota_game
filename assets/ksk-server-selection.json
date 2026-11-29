@@ -1,0 +1,5 @@
+{
+  "asset": "ksk-server-selection.png",
+  "generator": "image_gen.imagegen (built-in)",
+  "prompt": "Wide 16:9 premium realistic 3D game environment background for a Russian computer systems college game. Nighttime navy blue server laboratory. Composition: LEFT 65 percent is very dark low detail empty navy floor and wall reserved for readable UI overlay, RIGHT 35 percent contains tall black server racks with bright cyan blue indicator lights, an elegant desk with monitor showing abstract code, keyboard, black mug, warm adjustable desk lamp, large black office chair at lower right, potted plant upper right, cyan overhead light. Wall above the monitor has a tasteful glowing cyan neon computer monitor symbol and the exact Cyrillic letters «КСК». Atmospheric warm amber task light contrasting cyan server lights. Full-bleed cinematic environment, crisp professional 3D render. No characters, no cards, no buttons, no interface, no other text. Keep brightest details on far right. Return local generated file path in output hint."
+}

@@ -30,7 +30,20 @@ window.openKskAssembly = function(done, cancel){
   <header><h2 id="assembly-title">Собери ПК</h2>
    <button type="button" class="assembly-exit ksk-minigame-exit" aria-label="Выйти из задания"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>
   <div class="assembly-objective" aria-live="polite" aria-atomic="true">
-   <p class="assembly-task"></p><p class="assembly-guide"></p>
+   <svg class="assembly-hint-demo" viewBox="0 0 260 116" aria-hidden="true">
+    <rect x="8" y="8" width="244" height="100" rx="12" fill="#151821" stroke="#4d465a"/>
+    <path d="M125 28H231M125 88H231M182 20V96" stroke="#344448" fill="none"/>
+    <rect x="153" y="32" width="58" height="52" rx="5" fill="#292633" stroke="#bba1db" stroke-width="2" stroke-dasharray="5 4"/>
+    <path d="M95 58h38m-8-7 8 7-8 7" fill="none" stroke="#bba1db" stroke-width="2"/>
+    <g class="assembly-demo-part">
+     <rect x="29" y="35" width="44" height="46" rx="5" fill="#777789" stroke="#d8c9eb" stroke-width="2"/>
+     <rect x="36" y="42" width="30" height="32" rx="3" fill="#454454"/>
+     <path d="M36 31v4m10-4v4m10-4v4m10-4v4M36 81v4m10-4v4m10-4v4m10-4v4" stroke="#c9b885" stroke-width="2"/>
+    </g>
+    <path class="assembly-demo-cursor" d="M59 65l1 22 6-5 5 10 5-3-5-9 8-1Z" fill="#fff" stroke="#282133" stroke-width="1.5"/>
+    <g class="assembly-demo-success"><circle cx="214" cy="32" r="11" fill="#244f43" stroke="#84dfb8"/><path d="M209 32l3 3 6-7" fill="none" stroke="#b7ffe1" stroke-width="2"/></g>
+   </svg>
+   <div class="assembly-hint-copy"><h3>Как собрать ПК</h3><p class="assembly-guide"></p><p class="assembly-task"></p></div>
   </div>
   <div class="assembly-case" role="group" aria-label="Открытый корпус ПК">
    <div class="assembly-board" role="group" aria-label="Материнская плата">

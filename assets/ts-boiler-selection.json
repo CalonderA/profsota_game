@@ -1,0 +1,5 @@
+{
+  "asset": "ts-boiler-selection.png",
+  "generator": "image_gen.imagegen (built-in)",
+  "prompt": "Wide 16:9 premium cinematic realistic 3D background for a Russian thermal engineering college game. LEFT 65 percent almost empty very dark navy low-detail wall and floor reserved for UI overlay. RIGHT 35 percent realistic industrial boiler room with large horizontal steel boiler with glowing amber burner window, red hot-water pipes, blue and polished metal pipes, brass valves, analog pressure gauges, small electronic control panel. Cool overhead strip lights and subtle warm orange machinery glow, grated industrial floor, clean professional laboratory. On upper right wall a cyan neon sign with three rising heat waves above a horizontal bar and exact Cyrillic letters «ТС». Only these two letters, no other text. Navy graphite palette, cyan and amber accents. No people, no characters, no interface or cards or buttons. Full bleed environment. Return generated image local filesystem path in output hint."
+}

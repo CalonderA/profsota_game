@@ -22,6 +22,11 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   window.ctx = ctx;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+  // Keep navigation in the layout so it cannot cover the game indicators.
+  const navigation = document.querySelector('.brand-header-bar');
+  const appRoot = document.getElementById('app');
+  if (navigation && appRoot) appRoot.prepend(navigation);
+
   // Размер холста подгоняется под контейнер: камера показывает доступную
   // часть карты, а тайлы никогда не становятся меньше ~35 CSS-пикселей.
   let cssW = 0, cssH = 0;
@@ -39,10 +44,10 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 250));
 
   /* ============================================================
-     Вопросы специальности (КИПиА и ТС)
+     Вопросы специальности (КИП и ТС)
      ============================================================ */
   let QUESTIONS = [
-    { spec:'kip', q:'На автоматической линии замигал сигнал ошибки. Каким прибором мастер КИПиА проверит напряжение, ток и целостность цепи?', a:['Мультиметром (тестером)','Лазерным дальномером','Барометром-анероидом','Штангенциркулем'], c:0, fact:'Мультиметр — базовый прибор наладчика для поиска обрывов и замера параметров.' },
+    { spec:'kip', q:'На автоматической линии замигал сигнал ошибки. Каким прибором мастер КИП проверит напряжение, ток и целостность цепи?', a:['Мультиметром (тестером)','Лазерным дальномером','Барометром-анероидом','Штангенциркулем'], c:0, fact:'Мультиметр — базовый прибор наладчика для поиска обрывов и замера параметров.' },
     { spec:'kip', q:'В заводской печи плавят металл при температуре +800 °C. Какой датчик использует наладчик для замера такой жары?', a:['Термопару (спай двух металлов)','Обычный ртутный термометр','Лазерный сканер штрихкодов','Спиртовой градусник'], c:0, fact:'Термопара преобразует нагрев в термо-ЭДС (милливольты) для экстремальных температур.' },
     { spec:'kip', q:'Стрелка манометра на щите управления показывает давление. В какой цвет на шкале окрашивают аварийно опасную зону?', a:['Красный','Зелёный','Синий','Белый'], c:0, fact:'Красный сектор предупреждает оператора о риске аварии оборудования.' },
     { spec:'kip', q:'Какой стандартный токовый сигнал чаще всего используют промышленные аналоговые датчики автоматики?', a:['4–20 мА','100–200 А','1–2 мкА','220 В'], c:0, fact:'Стандарт 4–20 мА позволяет сразу обнаружить обрыв кабеля при токе ниже 4 мА.' },
@@ -170,7 +175,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     kip: {
       code: 'КИП',
       codeFull: '15.01.37',
-      title: 'Цех КИП',
+      title: 'КИП',
       specName: 'Мастер контрольно-измерительных приборов и автоматики',
       floorName: 'Цех',
       unitName: 'Приборы',
@@ -180,7 +185,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     ts: {
       code: 'ТС',
       codeFull: '13.02.02',
-      title: 'Лаборатория ТС',
+      title: 'Теплоснабжение (ТС)',
       specName: 'Теплоснабжение и теплотехническое оборудование',
       floorName: 'Цех',
       unitName: 'Задания',
@@ -188,9 +193,9 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       eventSeq: ['pipes', 'bypass', 'exchanger', 'pipes']
     },
     e: {
-      code: 'Э',
+      code: 'ЭЛ',
       codeFull: '13.02.13',
-      title: 'Электроучасток Э',
+      title: 'Электрика',
       specName: 'Электрооборудование и электрохозяйство',
       floorName: 'Цех',
       unitName: 'Задания',
@@ -200,7 +205,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     reu: {
       code: 'РЭУ',
       codeFull: '11.02.16',
-      title: 'Лаборатория РЭУ',
+      title: 'РЭУ',
       specName: 'Электронные приборы и устройства',
       floorName: 'Лаборатория',
       unitName: 'Модули',
@@ -247,7 +252,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   let fuel = 100, hp = 100;
   let needed = 3, collected = 0;
   let crystals = [], exitCell = { x: 1, y: 1 }, exitOpen = false;
-  let player = { gx: 1, gy: 1, x: 0, y: 0, dir: 1 };
+  let player = { gx: 1, gy: 1, x: 0, y: 0, dir: 1, walkPhase: 0, walkAmount: 0 };
   const decks = { easy: [], hard: [] };
   let activeQuestion = null, activeCrystal = null, lastAnswerOk = false, answerLock = false;
   const EXIT_QUESTION_PENALTY = 75;
@@ -486,6 +491,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     player.x = start.x * TILE + TILE / 2;
     player.y = start.y * TILE + TILE / 2;
     player.dir = 1;
+    player.walkPhase = 0;
+    player.walkAmount = 0;
 
     // Выходная точка к СОТА
     exitCell = (currentSpec === 'kip' || currentSpec === 'ts') ? { x: 20, y: 7 } : { x: 21, y: 6 };
@@ -562,7 +569,12 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     if (el('specTitle')) el('specTitle').textContent = specCfg.title;
     if (el('specSub')) el('specSub').textContent = 'Специальность ' + specCfg.codeFull;
     if (el('ruleUnitTitle')) el('ruleUnitTitle').textContent = 'Станции цеха';
-    if (el('startMainTitle')) el('startMainTitle').textContent = 'ПУТЬ К СОТЕ: ' + specCfg.title;
+    if (el('startMainTitle')) {
+      el('startMainTitle').textContent = 'ПУТЬ К СОТЕ: ';
+      const department = document.createElement('span');
+      department.textContent = specCfg.title;
+      el('startMainTitle').appendChild(department);
+    }
     if (el('hudBrand')) el('hudBrand').textContent = 'ПУТЬ К СОТЕ';
     if (el('hudSub')) el('hudSub').textContent = ' · ' + specCfg.title;
     if (el('floorLabel')) el('floorLabel').textContent = '</> ' + (specCfg.floorName || 'Цех');
@@ -1318,7 +1330,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   }
 
   /* ============================================================
-     События между уровнями (Калибровка КИПиА и Сборка теплотрассы ТС)
+     События между уровнями (Калибровка КИП и Сборка теплотрассы ТС)
      ============================================================ */
 
   /* ============================================================
@@ -1801,7 +1813,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         { title: 'ПУЭ 7', col: '#ef4444' },
         { title: 'ГОСТ', col: '#3b82f6' },
         { title: 'ПТЭЭП', col: '#10b981' },
-        { title: 'КИПиА', col: '#f59e0b' },
+        { title: 'КИП', col: '#f59e0b' },
         { title: 'СХЕМЫ', col: '#8b5cf6' },
         { title: 'РЕГЛ.', col: '#06b6d4' }
       ];
@@ -2760,7 +2772,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   const SKINS_BY_SPEC = {
     kip: [
       {
-        id: 'kip_tech', name: 'Наладчик КИПиА',
+        id: 'kip_tech', name: 'Инженер КИП',
         desc: 'Специалист по автоматике и контрольно-измерительным приборам цеха. Настраивает датчики и промышленные контроллеры.',
         lines: {
           correct: ['Сигнал 4–20 мА в норме!', 'Станок откалиброван без сбоев.', 'Точно по техрегламенту!'],
@@ -2772,8 +2784,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         headgear: 'helmet', outfit: 'workwear', prop: 'multimeter'
       },
       {
-        id: 'kip_metrolog', name: 'Метролог-поверитель',
-        desc: 'Инженер лаборатории поверки. Сверяет эталоны измерений и классы точности заводских датчиков.',
+        id: 'kip_metrolog', name: 'Программист АСУ ТП',
+        desc: 'Разрабатывает программы для контроллеров, настраивает SCADA и системы промышленной автоматизации.',
         lines: {
           correct: ['Класс точности подтверждён!', 'Эталон сверен.', 'Погрешность 0.05% — идеально!'],
           wrong: ['Выход за пределы шкалы.', 'Требуется нуль-калибровка.', 'Показания расходятся.'],
@@ -2784,8 +2796,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         headgear: 'hair', hairColor: '#475569', glasses: true, outfit: 'labcoat', prop: 'tablet'
       },
       {
-        id: 'kip_asu', name: 'Инженер АСУ ТП',
-        desc: 'Специалист по промышленным сетям Modbus/Profibus и программируемым логическим контроллерам.',
+        id: 'kip_asu', name: 'Наладчик КИП',
+        desc: 'Проводит настройку, калибровку и пусконаладочные работы. Проверяет датчики, измерительные цепи и оборудование.',
         lines: {
           correct: ['Контроллер в режиме RUN!', 'Пакеты данных без потерь.', 'SCADA регистрирует норму.'],
           wrong: ['Потеря связи с узлом.', 'Таймаут опроса датчика.', 'Проверь конфигурацию ПЛК.'],
@@ -2798,8 +2810,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     ],
     ts: [
       {
-        id: 'ts_master', name: 'Мастер теплосетей',
-        desc: 'Специалист по тепловым пунктам и трубопроводам. Держит гидравлический режим и давление под контролем.',
+        id: 'ts_master', name: 'Техник ТС',
+        desc: 'Обслуживает и контролирует работу тепловых сетей, проводит диагностику и текущий ремонт оборудования.',
         lines: {
           correct: ['Давление в контуре оптимально!', 'Циркуляция теплоносителя в норме.', 'Опрессовка пройдена!'],
           wrong: ['Опасность гидроудара!', 'Воздушная пробка в системе.', 'Сбрось избыток через клапан.'],
@@ -2810,8 +2822,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         headgear: 'helmet', outfit: 'workwear', prop: 'tablet'
       },
       {
-        id: 'ts_engineer', name: 'Инженер-теплотехник',
-        desc: 'Специалист по пластинчатым теплообменникам и тепловым балансам зданий.',
+        id: 'ts_engineer', name: 'Инженер-проектировщик',
+        desc: 'Проектирует системы отопления, вентиляции и теплоснабжения. Рассчитывает тепловые нагрузки и подбирает оборудование.',
         lines: {
           correct: ['КПД теплообменника 98%!', 'Температурный график 150/70 соблюдён.', 'Теплосъём стабилен.'],
           wrong: ['Недогрев вторичного контура!', 'Перепад давлений выше нормы.', 'Проверь балансировочный клапан.'],
@@ -2923,8 +2935,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         helmet: '#f5a623', helmetDark: '#c98a3a', skin: '#fcd34d', accent: '#5fd0e0'
       },
       {
-        id: 'e_relay', name: 'Оператор КРУ',
-        desc: 'Управляет распределительными устройствами подстанции, ведёт оперативные переключения и следит за индикацией фаз.',
+        id: 'e_relay', name: 'Наладчик оборудования',
+        desc: 'Настраивает и тестирует электрические системы, проверяет защиту и режимы работы электрооборудования.',
         lines: {
           correct: ['КРУ переключено без дуги!', 'Селективность защиты соблюдена.', 'Индикация трёх фаз в норме.'],
           wrong: ['Ложное срабатывание защиты!', 'Дуговая вспышка — СТОП!', 'Проверь блокировку разъединителя.'],
@@ -2947,8 +2959,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     ],
     reu: [
       {
-        id: 'reu_mounter', name: 'Монтажник РЭУ',
-        desc: 'Собирает и паяет печатные модули: устанавливает компоненты по схеме, следит за качеством пайки и отсутствием перемычек.',
+        id: 'reu_mounter', name: 'Разработчик РЭУ',
+        desc: 'Проектирует схемы, разрабатывает и внедряет электронные устройства и системы.',
         lines: {
           correct: ['Пайка блестящая, без соплей!', 'Компоненты по схеме, полярность верна.', 'Флюс отмыт, плата чистая.'],
           wrong: ['Перемычка между дорожками!', 'Перегрев — отвал контактной площадки.', 'Перевёрнут конденсатор по полярности!'],
@@ -2958,8 +2970,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         helmet: '#5eead4', helmetDark: '#2dd4bf', skin: '#fcd34d', accent: '#a78bfa'
       },
       {
-        id: 'reu_tuner', name: 'Наладчик приборов',
-        desc: 'Настраивает и поверяет электронные приборы: снимает осциллограммы, измеряет параметры сигналов, ловит искажения формы.',
+        id: 'reu_tuner', name: 'Сборщик РЭУ',
+        desc: 'Собирает, настраивает и тестирует электронику. Монтирует компоненты и проверяет качество пайки печатных плат.',
         lines: {
           correct: ['Форма сигнала чистая!', 'Амплитуда 2 В совпадает с эталоном.', 'Частота 1.000 кГц — точно в цель.'],
           wrong: ['Появились шумы и наводки!', 'Клиппинг — сигнал ограничен сверху.', 'Проверь щуп и делитель осциллографа.'],
@@ -2969,8 +2981,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         helmet: '#a78bfa', helmetDark: '#7c5cf0', skin: '#fcd34d', accent: '#5eead4'
       },
       {
-        id: 'reu_engineer', name: 'Инженер-схемотехник',
-        desc: 'Проектирует принципиальные схемы и разводит печатные платы: трассировка, расчёт номиналов, подавление помех.',
+        id: 'reu_engineer', name: 'Инженер-испытатель',
+        desc: 'Проводит отладку, диагностику и испытания устройств. Измеряет параметры сигналов и проверяет надёжность электроники.',
         lines: {
           correct: ['Разводка платы без перекрёстных помех!', 'Номиналы R/C рассчитаны верно.', 'Земля развязана, наводки подавлены.'],
           wrong: ['Длинная дорожка ловит наводку!', 'Неверный делитель напряжения.', 'Заземление аналога и цифры слитно!'],
@@ -2995,23 +3007,281 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
 
   function skImageReady(sk){ return null; }
 
-  function drawSkinBody(g, sk, now){
-    const bob = Math.sin(now * 0.008) * 1.1;
-    const outfit = sk.outfit || 'workwear';
+  function drawITPixelBody(g, sk, now, wave, gait){
+    const front = sk.id === 'p_front', devops = sk.id === 'p_devops';
+    const electricInstaller = sk.id === 'e_electrician', electricAdjuster = sk.id === 'e_relay', electricEngineer = sk.id === 'e_chief';
+    const reuDeveloper = sk.id === 'reu_mounter', reuAssembler = sk.id === 'reu_tuner', reuTester = sk.id === 'reu_engineer';
+    const builder = sk.id === 'ksk_builder' || electricInstaller, admin = sk.id === 'ksk_sysadmin', network = sk.id === 'ksk_net';
+    const thermal = sk.id === 'ts_master', designer = sk.id === 'ts_engineer', boiler = sk.id === 'ts_boiler';
+    const instrument = sk.id === 'kip_tech' || designer || electricAdjuster, automation = sk.id === 'kip_metrolog' || reuDeveloper || reuTester, calibrator = sk.id === 'kip_asu' || boiler || electricInstaller || electricEngineer;
+    const amount = gait?.walkAmount || 0, phase = gait?.walkPhase || 0;
+    const step = Math.sin(phase) * amount;
+    const ink = '#121c2b', skin = '#ffd5a0', shade = '#d99c6b';
+    const cloth = reuAssembler ? '#1b57a6' : automation ? '#e2eaf0' : calibrator ? '#f39625' : instrument || thermal ? '#1264a7' : builder ? '#2455a2' : network ? '#174593' : front ? '#6337dc' : devops ? '#17845c' : '#102c40';
+    const dark = automation ? '#93a6b5' : calibrator ? '#aa5417' : instrument || builder || network ? '#112b60' : front ? '#3d248c' : devops ? '#105c43' : '#081a29';
+    const light = automation ? '#ffffff' : calibrator ? '#ffe987' : instrument || builder || network ? '#5795cd' : front ? '#9664ff' : devops ? '#31b581' : '#47bde4';
+    const pixel = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
+    g.save();
+    // Whole pixel offsets keep the small sprite crisp while it breathes.
+    g.translate(0, Math.round(Math.sin(now * .003) * .6 * (1 - amount) - Math.abs(Math.cos(phase)) * amount));
+
+    for (const side of [-1, 1]) {
+      g.save(); g.translate(side * 4, 5); g.rotate(side * step * .55);
+      pixel(-3, 0, 6, 8, '#26374b');
+      pixel(-2, 1, 2, 6, '#3b5065');
+      pixel(-4, 7, 8, 4, ink);
+      pixel(-4, 9, 8, 2, '#b4ccdf');
+      pixel(-2, 7, 4, 1, '#f0f6fb');
+      g.restore();
+    }
+
+    // Stepped shoulders, hood/collar and contrasting cloth panels.
+    pixel(-9, -11, 18, 2, dark);
+    pixel(-11, -9, 22, 13, dark);
+    pixel(-9, -10, 18, 16, cloth);
+    pixel(-7, -8, 14, 12, cloth);
+    pixel(-9, -7, 2, 9, light);
+    pixel(7, -5, 2, 10, dark);
+    pixel(-8, 4, 16, 2, dark);
+    pixel(-3, -12, 6, 4, shade);
+    pixel(-2, -12, 4, 3, skin);
+    if (front) {
+      pixel(-6, -10, 3, 3, light); pixel(3, -10, 3, 3, light);
+      pixel(-3, -8, 1, 5, '#dbcaff'); pixel(2, -8, 1, 5, '#dbcaff');
+      pixel(-5, 0, 10, 3, dark); pixel(-4, 0, 8, 1, '#7f4bee');
+      pixel(4, -4, 2, 2, '#b48aff');
+    } else if (devops) {
+      pixel(-2, -8, 4, 13, '#51b68b'); pixel(0, -8, 1, 13, '#a4c8a0');
+      pixel(-7, -4, 4, 4, dark); pixel(4, -4, 3, 4, dark);
+      pixel(-6, -4, 3, 1, light); pixel(4, -4, 3, 1, light);
+      pixel(-7, -7, 1, 2, '#ffb669'); pixel(-5, 3, 3, 2, '#63cfaa');
+    } else if (automation) {
+      pixel(-3, -9, 6, 13, '#2a7391'); pixel(-5, -9, 2, 10, '#ffffff');
+      pixel(3, -9, 2, 10, '#ffffff'); pixel(5, -3, 3, 4, '#87b4cc');
+      pixel(-1, -5, 1, 2, '#182b40'); pixel(-1, 0, 1, 2, '#182b40');
+    } else if (calibrator) {
+      pixel(-6, -10, 2, 13, '#ffdf75'); pixel(4, -10, 2, 13, '#ffdf75');
+      pixel(-9, -1, 18, 2, '#fff4c0'); pixel(-2, -8, 4, 12, '#173e61');
+      pixel(-8, 3, 6, 2, '#b85b19'); pixel(3, 3, 5, 2, '#b85b19');
+    } else if (builder || network || instrument || thermal || reuAssembler) {
+      pixel(-7, -9, 3, 10, dark); pixel(4, -9, 3, 10, dark);
+      pixel(-6, -3, 12, 7, dark); pixel(-5, -2, 10, 4, cloth);
+      pixel(-4, -1, 8, 1, light); pixel(-6, -8, 2, 2, '#e7bb6e');
+      pixel(5, -8, 2, 2, '#e7bb6e');
+    } else {
+      pixel(-7, -10, 4, 2, '#4bc4e6'); pixel(3, -10, 4, 2, '#4bc4e6');
+      pixel(-6, -8, 12, 1, '#2788ac'); pixel(-8, 1, 16, 2, '#257da3');
+      pixel(-5, -2, 10, 3, '#07121d'); pixel(4, -5, 2, 2, '#80e8fa');
+    }
+
+    // The free hand waves in the picker and swings during walking.
+    g.save(); g.translate(-10, -8); g.rotate(wave + step * .35);
+    pixel(-3, 0, 5, 9, dark); pixel(-3, 1, 4, 6, cloth);
+    pixel(-4, 8, 6, 5, shade); pixel(-4, 8, 5, 4, skin);
+    pixel(-3, 6, 5, 2, light);
+    if (thermal) {
+      pixel(-4, -5, 2, 12, '#a9c3d4'); pixel(-5, -7, 4, 3, '#d4e6ef');
+      pixel(-6, -9, 2, 3, '#d4e6ef'); pixel(-2, -9, 2, 3, '#d4e6ef');
+      pixel(-4, 3, 2, 3, '#5a7b92');
+    } else if (builder) {
+      pixel(-5, 2, 3, 7, '#f2872d'); pixel(-4, -7, 1, 10, '#b8d4e8');
+      pixel(-5, -9, 2, 3, '#ebf6ff'); pixel(-4, 3, 1, 4, '#61321a');
+    } else if (reuAssembler) {
+      pixel(-5, 1, 3, 7, '#f78d2c'); pixel(-4, -5, 1, 7, '#c3dbe5');
+      pixel(-4, -7, 2, 3, '#f0f8ff'); pixel(-5, 3, 3, 2, '#542f1b');
+    } else if (boiler) {
+      pixel(-6, -1, 8, 12, '#9a6338'); pixel(-5, 1, 6, 9, '#f3eee1');
+      pixel(-4, -2, 4, 3, '#d5dce2');
+      for (let y = 3; y < 9; y += 2) pixel(-4, y, 4, 1, '#7f9aab');
+    } else if (calibrator) {
+      pixel(-5, -1, 7, 11, '#fcb52c'); pixel(-4, 0, 5, 4, '#0a3343');
+      pixel(-3, 1, 3, 1, '#65e6df'); pixel(-3, 6, 3, 3, '#243b51');
+      if (electricEngineer) {
+        pixel(-4, -6, 5, 1, '#f44b32'); pixel(-5, -5, 2, 5, '#f44b32'); pixel(0, -5, 2, 5, '#f44b32');
+      }
+    } else if (network) {
+      g.strokeStyle = '#16aeef'; g.lineWidth = 1;
+      for (let radius = 4; radius <= 8; radius += 2) {
+        g.beginPath(); g.arc(-2, 14, radius, 0, Math.PI * 2); g.stroke();
+      }
+      pixel(-3, 6, 2, 3, '#9ee5ff');
+    }
+    g.restore();
+
+    // Square jaw, ears, eyes and an asymmetric fringe.
+    pixel(-7, -24, 14, 10, shade); pixel(-6, -24, 12, 11, skin);
+    pixel(-8, -21, 2, 4, skin); pixel(6, -21, 2, 4, shade);
+    pixel(-4, -20, 2, 3, ink); pixel(3, -20, 2, 3, ink);
+    pixel(-4, -20, 1, 1, '#ffffff'); pixel(3, -20, 1, 1, '#ffffff');
+    pixel(0, -18, 1, 2, shade); pixel(-2, -14, 4, 1, '#9e5e43');
+    pixel(-6, -26, 12, 4, '#171c28'); pixel(-7, -24, 3, 5, '#171c28');
+    pixel(-3, -23, 4, 2, '#171c28'); pixel(5, -24, 2, 4, '#171c28');
+    if (front || sk.id === 'p_back' || admin || builder || network || instrument || automation || calibrator || thermal || reuAssembler) {
+      pixel(-6, -21, 6, 1, ink); pixel(1, -21, 6, 1, ink);
+      pixel(-6, -21, 1, 5, ink); pixel(-1, -21, 1, 5, ink);
+      pixel(1, -21, 1, 5, ink); pixel(6, -21, 1, 5, ink);
+      pixel(-6, -17, 6, 1, ink); pixel(1, -17, 6, 1, ink);
+      pixel(0, -20, 1, 1, ink); pixel(-4, -20, 2, 1, '#d7f3ff');
+      pixel(3, -20, 2, 1, '#d7f3ff');
+    }
+    if (front) {
+      pixel(-6, -29, 12, 2, '#8652ee'); pixel(-9, -27, 4, 2, '#8652ee');
+      pixel(5, -27, 4, 2, '#8652ee'); pixel(-11, -25, 3, 7, '#6337b9');
+      pixel(8, -25, 3, 7, '#6337b9'); pixel(-12, -21, 4, 6, '#29244d');
+      pixel(8, -21, 4, 6, '#29244d'); pixel(-11, -21, 2, 5, '#a17aff');
+      pixel(9, -21, 2, 5, '#a17aff'); pixel(8, -15, 2, 3, '#8058d0');
+      pixel(4, -13, 5, 1, '#344563'); pixel(3, -14, 2, 2, '#59d7ef');
+    } else if (instrument) {
+      pixel(-5, -29, 10, 2, '#ffffff'); pixel(-8, -27, 16, 6, '#dce5eb');
+      pixel(-9, -24, 18, 4, '#dce5eb'); pixel(-11, -21, 23, 2, '#f9fcff');
+      pixel(-3, -28, 2, 6, '#ffffff'); pixel(5, -26, 2, 4, '#9bafbe');
+      pixel(-9, -19, 19, 1, '#758c9f');
+    } else if (boiler || reuAssembler) {
+      pixel(-5, -28, 10, 2, '#3976ed'); pixel(-8, -26, 16, 6, '#244eaa');
+      pixel(-9, -23, 18, 4, '#22438b'); pixel(-2, -21, 14, 2, '#528bed');
+      pixel(0, -25, 4, 2, '#c5e9ff');
+    } else if (devops || builder || calibrator || thermal || reuTester) {
+      pixel(-5, -29, 10, 2, '#ffbb39'); pixel(-8, -27, 16, 6, '#f5a321');
+      pixel(-9, -24, 18, 4, '#f5a321'); pixel(-11, -21, 23, 2, '#ffc657');
+      pixel(-3, -28, 2, 6, '#ffcf67'); pixel(5, -26, 2, 4, '#d98a12');
+      pixel(-9, -19, 19, 1, '#bd7515');
+    } else if (network) {
+      pixel(-5, -28, 10, 2, '#3976ed'); pixel(-8, -26, 16, 6, '#244eaa');
+      pixel(-9, -23, 18, 4, '#22438b'); pixel(-2, -21, 14, 2, '#528bed');
+      pixel(0, -25, 4, 2, '#c5e9ff'); pixel(-7, -26, 2, 4, '#315fc6');
+    } else if (admin || automation) {
+      pixel(-5, -29, 9, 2, '#35485a'); pixel(-8, -27, 15, 4, '#25374a');
+      pixel(-9, -24, 3, 4, '#1b2d40'); pixel(5, -25, 4, 5, '#1b2d40');
+      pixel(-5, -26, 3, 2, '#4a6074'); pixel(1, -25, 5, 2, '#35485a');
+    } else {
+      pixel(-5, -29, 10, 2, '#29ba91'); pixel(-8, -27, 16, 7, '#18a985');
+      pixel(-9, -23, 18, 4, '#087e6d'); pixel(-8, -23, 16, 2, '#2ed1a7');
+      for (let x = -5; x <= 5; x += 3) pixel(x, -27, 1, 4, '#44d6ad');
+      pixel(4, -22, 3, 2, '#beeee0');
+    }
+
+    // The held item shares the arm transform, including during walking.
+    g.save(); g.translate(10, -8); g.rotate(-step * .25);
+    pixel(-1, 0, 5, 10, dark); pixel(0, 1, 3, 6, cloth);
+    pixel(0, 9, 5, 4, skin);
+    if (reuAssembler) {
+      pixel(5, 8, 20, 7, '#0b3856'); pixel(6, 8, 18, 2, '#227ab0');
+      pixel(7, 10, 7, 3, '#f2b63c'); pixel(17, 11, 5, 2, '#13202c');
+      pixel(17, -2, 3, 11, '#325e7a'); pixel(18, -5, 2, 4, '#a8c8d9');
+      pixel(7, 4, 6, 2, '#6b91a7'); pixel(9, -2, 2, 7, '#577c93');
+      g.strokeStyle = '#6589a3'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(19, -3); g.quadraticCurveTo(29, 0, 24, 12); g.stroke();
+    } else if (reuTester) {
+      pixel(5, -7, 18, 22, '#09624d'); pixel(6, -6, 16, 20, '#168a68');
+      pixel(10, -1, 8, 10, '#243b4b'); pixel(12, 1, 4, 6, '#4bcbb6');
+      for (let y = -4; y < 13; y += 4) { pixel(7, y, 2, 2, '#d1d9b5'); pixel(20, y, 2, 2, '#d1d9b5'); }
+      for (let x = 11; x < 18; x += 3) { pixel(x, -3, 1, 2, '#c0c8ae'); pixel(x, 10, 1, 2, '#c0c8ae'); }
+    } else if ((instrument && !designer && !electricAdjuster) || boiler || electricInstaller) {
+      pixel(5, -11, 16, 27, '#28394c'); pixel(5, -11, 16, 2, '#8296a7');
+      pixel(7, -8, 12, 10, '#0c2839'); pixel(8, -7, 10, 8, '#146482');
+      if (electricInstaller) {
+        pixel(10, -7, 7, 8, '#ffcf44'); pixel(13, -6, 1, 3, '#22252b');
+        pixel(12, -3, 3, 1, '#22252b'); pixel(13, -2, 1, 2, '#22252b');
+      } else {
+        for (let x = 0; x < 8; x++) pixel(9+x, -3 + Math.round(Math.sin(x * 1.8) * 2), 1, 1, '#76f5ff');
+      }
+      for (let y = 4; y < 12; y += 5) {
+        pixel(8, y, 2, 2, '#ffd34e'); pixel(12, y, 2, 2, '#fb9627'); pixel(16, y, 2, 2, '#94c2d4');
+      }
+      pixel(7, 14, 12, 1, '#8296a7');
+    } else if (electricEngineer) {
+      g.lineWidth = 1.5;
+      ['#e94b37', '#edbe35', '#2ba5dc'].forEach((color, index) => {
+        g.strokeStyle = color;
+        for (let radius = 4; radius <= 7; radius += 1.5) {
+          g.beginPath(); g.ellipse(16 + index * 2, 9 + index, radius, radius * .5, 0, 0, Math.PI * 2); g.stroke();
+        }
+      });
+    } else if (calibrator || thermal) {
+      pixel(6, 8, 20, 4, thermal ? '#9daebb' : '#1976a7');
+      pixel(7, 10, 3, 6, thermal ? '#6e8395' : '#1b8fbd'); pixel(23, 10, 3, 6, thermal ? '#6e8395' : '#1b8fbd');
+      pixel(15, 3, 3, 7, '#526d83');
+      g.fillStyle = '#e6f4f6'; g.beginPath(); g.arc(16, -2, 5, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#466b89'; g.lineWidth = 1; g.stroke();
+      pixel(16, -5, 1, 4, '#122b40'); pixel(14, 8, 5, 2, '#ef4c35'); pixel(16, 6, 1, 6, '#a82f22');
+    } else if (automation || designer || electricAdjuster) {
+      pixel(5, -1, 22, 14, '#496c86'); pixel(6, 0, 20, 11, '#122c40');
+      for (let x = 0; x < 16; x++) pixel(8+x, 5 - Math.round(Math.sin(x * .8) * 2 + x * .15), 1, 1, '#a4e357');
+      pixel(4, 13, 24, 2, '#9aabb9'); pixel(7, 10, 18, 1, '#4c90b3');
+    } else if (builder) {
+      pixel(5, -9, 14, 24, '#09121d'); pixel(5, -9, 14, 2, '#506378');
+      pixel(5, -7, 2, 22, '#34475c'); pixel(17, -7, 2, 22, '#26364a');
+      pixel(7, -6, 10, 20, '#101f31');
+      for (const [cy, color] of [[-1, '#20cbe2'], [8, '#9554ff']]) {
+        const ring = [[-2,-3],[0,-3],[2,-2],[3,0],[2,2],[0,3],[-2,2],[-3,0]];
+        ring.forEach(([x,y], n) => pixel(12+x, cy+y, 2, 2, (n + Math.floor(now / 140)) % 3 ? color : '#d5f4ff'));
+        pixel(11, cy, 3, 2, '#07111f');
+      }
+    } else if (network) {
+      pixel(4, 7, 23, 8, '#13283f'); pixel(4, 7, 23, 1, '#62849e');
+      pixel(5, 9, 21, 4, '#091521');
+      for (let x = 6; x < 25; x += 4) {
+        pixel(x, 9, 2, 1, '#26cee7'); pixel(x, 11, 3, 2, '#efce3d');
+      }
+      pixel(4, 14, 23, 1, '#456276');
+    } else if (devops || admin) {
+      for (let y = -2; y <= 10; y += 6) {
+        pixel(4, y, 15, 5, '#0b1c30'); pixel(5, y, 13, 1, '#3a658b');
+        pixel(5, y + 1, 13, 3, '#163b5c'); pixel(6, y + 2, 5, 1, '#348bc3');
+        pixel(15, y + 2, 2, 1, '#52e4f2'); pixel(5, y + 4, 13, 1, '#071321');
+      }
+    } else {
+      pixel(5, 1, 16, 10, '#426384'); pixel(6, 2, 14, 8, '#10283f');
+      pixel(7, 2, 12, 1, '#264963'); pixel(3, 11, 19, 2, '#91a8bd');
+      pixel(3, 13, 19, 1, '#344b65'); pixel(10, 11, 5, 1, '#bccbd6');
+      pixel(9, 5, 1, 1, '#55d7fa'); pixel(8, 6, 1, 1, '#55d7fa'); pixel(9, 7, 1, 1, '#55d7fa');
+      pixel(13, 4, 1, 2, '#55d7fa'); pixel(12, 6, 1, 2, '#55d7fa');
+      pixel(16, 5, 1, 1, '#55d7fa'); pixel(17, 6, 1, 1, '#55d7fa'); pixel(16, 7, 1, 1, '#55d7fa');
+    }
+    g.restore();
+    if (admin || automation || designer || electricAdjuster) {
+      pixel(-6, -7, 18, 11, '#475e73'); pixel(-5, -6, 16, 9, '#23364a');
+      pixel(-8, 4, 21, 2, '#91a8bc'); pixel(-2, 4, 6, 1, '#d2dce4');
+      pixel(2, -4, 3, 1, '#d3e5ef'); pixel(1, -3, 1, 3, '#d3e5ef');
+      pixel(5, -3, 1, 3, '#d3e5ef'); pixel(2, 0, 3, 1, '#d3e5ef');
+    }
+    g.restore();
+  }
+
+  function drawSkinBody(g, sk, now, wave = 0, gait = null){
+    if (skinProfiles[sk.id]) {
+      drawITPixelBody(g, sk, now, wave, gait);
+      return;
+    }
+    const amount = gait?.walkAmount || 0;
+    const phase = gait?.walkPhase || 0;
+    const step = Math.sin(phase) * amount;
+    const bob = Math.sin(now * .003) * .5 * (1 - amount) - Math.abs(Math.cos(phase)) * 1.8 * amount;
+    const outfit = sk.id === 'p_devops' ? 'vest' : (sk.outfit || 'workwear');
     const headgear = sk.headgear || 'helmet';
-    const prop = sk.prop || 'tablet';
+    const prop = sk.id === 'p_devops' ? 'server' : (sk.id === 'p_back' ? 'laptop' : (sk.prop || 'tablet'));
 
     g.save();
     g.translate(0, bob);
 
     // Ноги (джинсы/брюки для IT, спецовка для цеха)
     const legW = 6, legTop = 4, legH = 9;
-    g.fillStyle = outfit === 'hoodie' ? '#1e293b' : (outfit === 'labcoat' ? '#334155' : sk.suit2);
-    g.fillRect(-legW - 1, legTop, legW, legH);
-    g.fillRect(1, legTop, legW, legH);
-    g.fillStyle = outfit === 'hoodie' ? '#e2e8f0' : '#0f172a'; // кроссовки для худи, ботинки для цеха
-    g.beginPath(); g.roundRect(-legW - 2, legTop + legH - 1, legW + 2, 4.5, 2); g.fill();
-    g.beginPath(); g.roundRect(0, legTop + legH - 1, legW + 2, 4.5, 2); g.fill();
+    for (const side of [-1, 1]) {
+      g.save();
+      g.translate(side * 4, legTop);
+      g.rotate(side * step * .55);
+      g.fillStyle = outfit === 'hoodie' ? '#1e293b' : (outfit === 'labcoat' ? '#334155' : sk.suit2);
+      g.fillRect(-legW / 2, 0, legW, legH);
+      g.fillStyle = outfit === 'hoodie' ? '#e2e8f0' : '#0f172a';
+      g.beginPath(); g.roundRect(-4, legH - 1, 8, 4.5, 2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.16)';
+      g.fillRect(-2, 1, 1, 6);
+      g.fillStyle = '#64748b';
+      g.fillRect(-4, 11, 8, 1.5);
+      g.fillStyle = '#f8fafc';
+      g.fillRect(-1, 8, 3, 1);
+      g.restore();
+    }
 
     // Торс
     const bw = 20, bh = 17, bodyTop = -10;
@@ -3020,6 +3290,9 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     bodyG.addColorStop(1, sk.suit2);
     g.fillStyle = bodyG;
     g.beginPath(); g.roundRect(-bw / 2, bodyTop, bw, bh, 5); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.18)';
+    g.lineWidth = .7;
+    g.beginPath(); g.moveTo(-7, -8); g.lineTo(-3, -9); g.stroke();
 
     if (outfit === 'workwear'){
       // Светоотражающие полосы + ремень с пряжкой
@@ -3040,6 +3313,12 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       g.fillRect(1.6, bodyTop + 1, 1.2, 6);
       g.fillStyle = sk.accent || '#38bdf8';
       g.fillRect(-4, bodyTop + 5, 8, 2);
+      g.strokeStyle = sk.accent;
+      g.lineWidth = .8;
+      g.beginPath();
+      g.moveTo(-5, -2); g.lineTo(-7, 0); g.lineTo(-5, 2);
+      g.moveTo(5, -2); g.lineTo(7, 0); g.lineTo(5, 2);
+      g.stroke();
     } else if (outfit === 'labcoat'){
       // Белый халат с лацканами и синим бейджиком
       g.fillStyle = '#0284c7';
@@ -3061,15 +3340,32 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
 
     // Руки
     g.fillStyle = sk.suitDark;
-    g.beginPath(); g.roundRect(-bw / 2 - 3, bodyTop + 2, 4.5, 11, 2); g.fill();
-    g.beginPath(); g.roundRect(bw / 2 - 1.5, bodyTop + 2, 4.5, 11, 2); g.fill();
+    g.save();
+    g.translate(-bw / 2, bodyTop + 2);
+    g.rotate(wave + step * .35);
+    g.beginPath(); g.roundRect(-3, 0, 4.5, 11, 2); g.fill();
     g.fillStyle = (outfit === 'hoodie' || outfit === 'labcoat') ? sk.skin : '#334155';
-    g.beginPath(); g.arc(-bw / 2 - 0.7, bodyTop + 13, 2.5, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.arc(bw / 2 + 0.7, bodyTop + 13, 2.5, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(-0.7, 11, 2.5, 0, Math.PI * 2); g.fill();
+    g.restore();
+    g.save();
+    g.translate(bw / 2, bodyTop + 2);
+    g.rotate(-step * .25);
+    g.fillStyle = sk.suitDark;
+    g.beginPath(); g.roundRect(-1.5, 0, 4.5, 11, 2); g.fill();
+    g.fillStyle = (outfit === 'hoodie' || outfit === 'labcoat') ? sk.skin : '#334155';
+    g.beginPath(); g.arc(0.7, 11, 2.5, 0, Math.PI * 2); g.fill();
+    g.restore();
 
     // Голова и лицо
     g.fillStyle = sk.skin;
     g.beginPath(); g.arc(0, -15, 7.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(120,53,15,.15)';
+    g.beginPath(); g.arc(0, -14, 7.1, 0, Math.PI); g.fill();
+    g.fillStyle = sk.skin;
+    g.beginPath(); g.ellipse(0, -15.5, 6.7, 6, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#92400e';
+    g.lineWidth = .8;
+    g.beginPath(); g.arc(0, -12.7, 2.2, .2, Math.PI - .2); g.stroke();
 
     // Глаза
     g.fillStyle = '#1e293b';
@@ -3089,6 +3385,9 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       g.strokeRect(-5.4, -17.8, 4.6, 3.8);
       g.strokeRect(0.8, -17.8, 4.6, 3.8);
       g.beginPath(); g.moveTo(-0.8, -16.2); g.lineTo(0.8, -16.2); g.stroke();
+      g.fillStyle = 'rgba(125,211,252,.35)';
+      g.fillRect(-4.5, -17.2, 2.8, 1);
+      g.fillRect(1.7, -17.2, 2.8, 1);
     }
 
     // Головной убор / причёска
@@ -3118,6 +3417,11 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       g.fillStyle = sk.helmet || '#a855f7';
       g.fillRect(-10, -17, 1.5, 4);
       g.fillRect(8.5, -17, 1.5, 4);
+      g.strokeStyle = sk.helmet;
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(9, -12); g.lineTo(7, -10); g.lineTo(3.5, -10); g.stroke();
+      g.fillStyle = sk.accent;
+      g.fillRect(2.5, -11, 2.5, 1.5);
     } else if (headgear === 'cap'){
       // Стильная бейсболка с козырьком
       g.fillStyle = hairCol;
@@ -3132,17 +3436,31 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       g.beginPath(); g.arc(0, -17.5, 8.6, Math.PI, 0, false); g.fill();
       g.fillStyle = sk.helmetDark || '#059669';
       g.beginPath(); g.roundRect(-8.8, -19.2, 17.6, 3.6, 1.8); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.2)';
+      g.lineWidth = .7;
+      for (let x = -6; x <= 6; x += 3) {
+        g.beginPath(); g.moveTo(x, -23); g.lineTo(x, -20); g.stroke();
+      }
+      g.fillStyle = '#e2e8f0';
+      g.fillRect(3, -18.5, 3, 2);
     }
 
     // Предмет в правой руке
     g.save();
-    g.translate(bw / 2 + 3, bodyTop + 7);
+    g.translate(bw / 2, bodyTop + 2);
+    g.rotate(-step * .25);
+    g.translate(3, 5);
     if (prop === 'laptop'){
       // Ноутбук с синим светящимся экраном
       g.fillStyle = '#0f172a';
       g.beginPath(); g.roundRect(-1, -1, 10, 8, 1.2); g.fill();
       g.fillStyle = '#38bdf8';
       g.fillRect(0.5, 0.5, 7, 4.5);
+      g.fillStyle = '#082f49';
+      g.fillRect(1, 1, 6, 1);
+      g.fillStyle = '#e0f2fe';
+      g.fillRect(1.5, 2.5, 2, .7);
+      g.fillRect(2.5, 3.8, 3.5, .7);
       g.fillStyle = '#64748b';
       g.fillRect(-1.5, 6.5, 11, 2);
     } else if (prop === 'coffee'){
@@ -3153,6 +3471,20 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       g.strokeRect(5.5, 2.5, 2, 3.5);
       g.fillStyle = '#78350f';
       g.fillRect(1, 1, 4, 1.5);
+      g.strokeStyle = 'rgba(226,232,240,.6)';
+      g.lineWidth = .8;
+      g.beginPath(); g.moveTo(2, -1); g.quadraticCurveTo(0, -3, 2, -5); g.stroke();
+      g.fillStyle = sk.helmet;
+      g.fillRect(1, 4, 3, 2);
+    } else if (prop === 'server'){
+      g.fillStyle = '#0f172a';
+      g.beginPath(); g.roundRect(-1, -2, 9, 12, 1.5); g.fill();
+      for (let y = 0; y < 8; y += 3) {
+        g.fillStyle = '#475569';
+        g.fillRect(0, y, 7, 2);
+        g.fillStyle = '#5eead4';
+        g.fillRect(5, y + .5, 1, 1);
+      }
     } else if (prop === 'multimeter'){
       // Жёлтый мультиметр
       g.fillStyle = '#f59e0b';
@@ -3186,26 +3518,81 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     ctx.globalAlpha = 1;
 
     ctx.scale(player.dir, 1);
-    drawSkinBody(ctx, sk, now);
+    drawSkinBody(ctx, sk, now, 0, player);
     ctx.restore();
   }
 
-  function drawSkinPortrait(g, sk){
-    g.clearRect(0, 0, 56, 64);
+  function drawSkinPortrait(g, sk, now = 0, selected = false, selectionAge = Infinity){
+    g.clearRect(0, 0, 80, 64);
     const grd = g.createLinearGradient(0, 0, 0, 64);
     grd.addColorStop(0, 'rgba(255,255,255,.07)');
     grd.addColorStop(1, 'rgba(255,255,255,.015)');
-    g.fillStyle = grd;
-    g.beginPath(); g.roundRect(0, 0, 56, 64, 10); g.fill();
+    if (!skinProfiles[sk.id]) {
+      g.fillStyle = grd;
+      g.beginPath(); g.roundRect(0, 0, 56, 64, 10); g.fill();
+    }
 
     g.save();
-    g.translate(28, 48);
-    g.scale(1.1, 1.1);
+    const pixelPortrait = Boolean(skinProfiles[sk.id]);
+    g.translate(/^(ksk|kip|ts|e|reu)_/.test(sk.id) ? 35 : (pixelPortrait ? 23 : 25), pixelPortrait ? 43 : 44);
+    if (!pixelPortrait) g.scale(1.05, 1.05);
     g.fillStyle = 'rgba(0,0,0,.32)';
     g.beginPath(); g.ellipse(0, 13, 12, 4.5, 0, 0, Math.PI * 2); g.fill();
-    drawSkinBody(g, sk, 0);
+    const sway = Math.sin(now * .0018) * (selected ? .035 : .018);
+    if (!pixelPortrait) g.rotate(sway);
+    // A short greeting on selection, followed by a relaxed idle pose.
+    const greeting = selectionAge >= 0 && selectionAge < 1400
+      ? Math.sin(Math.PI * selectionAge / 1400) * (1.7 + Math.sin(selectionAge * .018) * .25)
+      : Math.sin(now * .002) * .08;
+    drawSkinBody(g, sk, now * .35, greeting);
+    if (!pixelPortrait && !sk.glasses && now > 0 && now % 4800 < 130) {
+      g.fillStyle = sk.skin;
+      g.fillRect(-4, -17.5, 8, 2.5);
+      g.fillStyle = '#1e293b';
+      g.fillRect(-3.8, -16, 2, .7);
+      g.fillRect(1.8, -16, 2, .7);
+    }
     g.restore();
   }
+
+  const skinMotionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let skinPortraits = [];
+  let lastPortraitFrame = -Infinity;
+  let skinSelectedAt = performance.now();
+
+  function animateSkinPortraits(now){
+    if (state !== 'title' || document.hidden || skinMotionPreference.matches ||
+        el('startScreen')?.classList.contains('hidden') || now - lastPortraitFrame < 33) return;
+    lastPortraitFrame = now;
+    skinPortraits.forEach(({ g, sk, index }) => {
+      const selected = index === skinIndex;
+      drawSkinPortrait(g, sk, now + index * 730, selected, selected ? now - skinSelectedAt : Infinity);
+    });
+  }
+  skinMotionPreference.addEventListener('change', () => {
+    if (skinMotionPreference.matches) skinPortraits.forEach(({g, sk}) => drawSkinPortrait(g, sk));
+  });
+
+  const skinProfiles = {
+    reu_mounter: { summary: 'Проектирует и создаёт электронные устройства', icon: '▣', skills: ['Схемотехника', 'Электроника', 'Пайка', 'Прототипирование'] },
+    reu_tuner: { summary: 'Собирает, настраивает и тестирует электронику', icon: '▣', skills: ['Монтаж', 'Пайка', 'Компоненты', 'Контроль качества'] },
+    reu_engineer: { summary: 'Проводит отладку, диагностику и испытания устройств', icon: '▣', skills: ['Испытания', 'Осциллограф', 'Диагностика', 'Надёжность'] },
+    e_electrician: { summary: 'Выполняет монтаж и подключение электрооборудования', icon: 'ϟ', skills: ['Монтаж', 'Подключение', 'Обслуживание', 'Безопасность'] },
+    e_relay: { summary: 'Настраивает и тестирует электрические системы', icon: 'ϟ', skills: ['Наладка', 'Измерения', 'Защита', 'Диагностика'] },
+    e_chief: { summary: 'Проектирует электросети и контролирует их работу', icon: 'ϟ', skills: ['Электросети', 'Проектирование', 'Расчёты', 'Контроль'] },
+    ts_master: { summary: 'Обслуживает тепловые сети и тепловое оборудование', icon: '◴', skills: ['Тепловые сети', 'Оборудование', 'Диагностика', 'Ремонт'] },
+    ts_engineer: { summary: 'Проектирует системы отопления, вентиляции и теплоснабжения', icon: '</>', skills: ['Проектирование', 'Тепловые расчёты', 'Отопление', 'Вентиляция'] },
+    ts_boiler: { summary: 'Управляет работой котельного оборудования и следит за параметрами', icon: '◴', skills: ['Котельное оборудование', 'Автоматика', 'Давление', 'Безопасность'] },
+    kip_tech: { summary: 'Настраивает и обслуживает измерительные приборы и автоматику', icon: '◴', skills: ['Датчики', 'Контроллеры', 'Автоматика', 'Калибровка'] },
+    kip_metrolog: { summary: 'Разрабатывает логику управления и настраивает системы автоматизации', icon: '</>', skills: ['ПЛК', 'SCADA', 'Modbus', 'АСУ ТП'] },
+    kip_asu: { summary: 'Проводит настройку, калибровку и пусконаладочные работы', icon: '◴', skills: ['Калибровка', 'Токовая петля', 'Диагностика', 'Пусконаладка'] },
+    p_front: { summary: 'Создаёт интерфейсы и веб-приложения', icon: '</>', skills: ['React', 'TypeScript', 'CSS', 'UI/UX'] },
+    p_back: { summary: 'Разрабатывает логику, серверы и базы данных', icon: '{ }', skills: ['Java', 'API', 'SQL', 'Архитектура'] },
+    p_devops: { summary: 'Поддерживает инфраструктуру и развёртывание сервисов', icon: '☁', skills: ['Linux', 'Docker', 'CI/CD', 'Kubernetes'] },
+    ksk_builder: { summary: 'Собирает, настраивает и тестирует компьютеры', icon: '▣', skills: ['Сборка ПК', 'BIOS', 'Диагностика', 'Тестирование'], symbol: 'M3 4h18v13H3z M8 21h8 M12 17v4' },
+    ksk_sysadmin: { summary: 'Настраивает системы, управляет серверами и пользователями', icon: '▤', skills: ['Linux', 'Windows Server', 'Безопасность'], symbol: 'M3 3h18v4H3z M3 10h18v4H3z M3 17h18v4H3z M6 5h1 M6 12h1 M6 19h1' },
+    ksk_net: { summary: 'Настраивает маршрутизаторы, коммутаторы, VLAN и сети', icon: '◇', skills: ['Маршрутизация', 'VLAN', 'TCP/IP'], symbol: 'M12 7l-6 10 M12 7l6 10 M7 19h10 M15 4a3 3 0 1 1-6 0a3 3 0 0 1 6 0 M8 19a3 3 0 1 1-6 0a3 3 0 0 1 6 0 M22 19a3 3 0 1 1-6 0a3 3 0 0 1 6 0' }
+  };
 
   function renderSkinDesc(){
     const box = el('skinDesc');
@@ -3225,38 +3612,108 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     box.appendChild(who);
     box.appendChild(bio);
     box.appendChild(line);
+    const profile = skinProfiles[sk.id];
+    if (profile) {
+      const emblem = document.createElement('span');
+      emblem.className = 'skin-emblem';
+      emblem.setAttribute('aria-hidden', 'true');
+      const portrait = document.createElement('canvas');
+      portrait.width = currentSpec === 'p' ? 64 : 80;
+      portrait.height = 64;
+      drawSkinPortrait(portrait.getContext('2d'), sk);
+      emblem.appendChild(portrait);
+      const skills = document.createElement('div');
+      skills.className = 'skin-skills';
+      profile.skills.forEach(label => {
+        const tag = document.createElement('span');
+        tag.textContent = label;
+        skills.appendChild(tag);
+      });
+      box.prepend(emblem);
+      box.appendChild(skills);
+    }
   }
 
   function buildSkins(){
     const row = el('skinRow');
     if (!row) return;
+    const title = row.previousElementSibling;
+    if (title?.classList.contains('skins-title')) title.textContent = 'Выберите персонажа';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', 'Выбор персонажа');
+    const rules = el('rulesGrid');
+    if (rules && !rules.parentElement.classList.contains('start-guide')) {
+      const guide = document.createElement('details');
+      guide.className = 'start-guide';
+      const summary = document.createElement('summary');
+      summary.textContent = 'Как играть';
+      rules.before(guide);
+      guide.append(summary, rules);
+      el('skinDesc')?.after(guide);
+    }
     row.innerHTML = '';
+    skinPortraits = [];
     const list = currentSkinList();
+    currentSkin();
     list.forEach((sk, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'skinbtn' + (i === skinIndex ? ' sel' : '');
       b.title = sk.name;
+      b.setAttribute('aria-pressed', String(i === skinIndex));
+      b.style.setProperty('--skin-accent', sk.helmet);
+
+      const status = document.createElement('span');
+      status.className = 'skin-status';
+      status.textContent = i === skinIndex ? '✓ Выбран' : 'Выбрать';
+      b.appendChild(status);
 
       const cv = document.createElement('canvas');
-      cv.width = Math.round(56 * dpr);
-      cv.height = Math.round(64 * dpr);
-      cv.style.width = '56px';
-      cv.style.height = '64px';
+      const portraitScale = skinProfiles[sk.id] ? 1 : 2 * dpr;
+      cv.width = Math.round((skinProfiles[sk.id] && currentSpec !== 'p' ? 80 : 56) * portraitScale);
+      cv.height = Math.round(64 * portraitScale);
+      cv.style.width = '112px';
+      cv.style.height = '128px';
+      cv.setAttribute('aria-hidden', 'true');
       const g = cv.getContext('2d');
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.setTransform(portraitScale, 0, 0, portraitScale, 0, 0);
       drawSkinPortrait(g, sk);
+      skinPortraits.push({g, sk, index: i});
       b.appendChild(cv);
 
       const nameLbl = document.createElement('span');
       nameLbl.className = 'skin-btn-name';
       nameLbl.textContent = sk.name;
       b.appendChild(nameLbl);
+      if (skinProfiles[sk.id]) {
+        const profile = skinProfiles[sk.id];
+        if (profile.symbol) {
+          const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          icon.setAttribute('viewBox', '0 0 24 24');
+          icon.setAttribute('class', 'skin-role-icon');
+          icon.setAttribute('aria-hidden', 'true');
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', profile.symbol);
+          icon.appendChild(path);
+          b.appendChild(icon);
+        }
+        const summary = document.createElement('span');
+        summary.className = 'skin-summary';
+        summary.textContent = skinProfiles[sk.id].summary;
+        b.appendChild(summary);
+      }
 
       b.addEventListener('click', () => {
+        if (skinIndex === i) return;
         skinIndex = i;
+        skinSelectedAt = performance.now();
         try { localStorage.setItem('sota_skin_' + currentSpec, i); } catch (_) {}
-        buildSkins();
+        Array.from(row.children).forEach((button, index) => {
+          const selected = index === i;
+          button.classList.toggle('sel', selected);
+          button.setAttribute('aria-pressed', String(selected));
+          button.querySelector('.skin-status').textContent = selected ? '✓ Выбран' : 'Выбрать';
+        });
         renderSkinDesc();
       });
       row.appendChild(b);
@@ -3501,9 +3958,19 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     ctx.restore();
   }
 
+  function updateWalkAnimation(distance, dt){
+    if (dt <= 0) return;
+    const moving = state === 'playing' && distance > .05;
+    const target = moving ? Math.min(1, distance / dt / 110) : 0;
+    player.walkAmount += (target - player.walkAmount) * (1 - Math.exp(-dt * 18));
+    if (!moving && player.walkAmount < .01) player.walkAmount = 0;
+    if (moving) player.walkPhase = (player.walkPhase + distance * .22) % (Math.PI * 2);
+  }
+
   function loop(now){
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
+    animateSkinPortraits(now);
 
     if (canvas.clientWidth !== cssW || canvas.clientHeight !== cssH) resizeCanvas();
 
@@ -3523,8 +3990,10 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     const tx = player.gx * TILE + TILE / 2;
     const ty = player.gy * TILE + TILE / 2;
     const k = Math.min(1, dt * 16);
+    const previousX = player.x, previousY = player.y;
     player.x += (tx - player.x) * k;
     player.y += (ty - player.y) * k;
+    updateWalkAnimation(Math.hypot(player.x - previousX, player.y - previousY), dt);
 
     if (state === 'playing'){
       fuel = Math.max(0, fuel - dt * 0.75); // Мягкий естественный расход света за смену

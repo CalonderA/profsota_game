@@ -1,0 +1,6 @@
+@import url('../../shared/css/lab-selection.css');
+
+.reu-lab { --lab-selection-background: url('../../assets/reu-lab-selection.png'); }
+.reu-lab #startScreen h1::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd080' stroke-width='1.7' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2'/%3E%3Crect x='8' y='8' width='8' height='8' rx='1'/%3E%3Cpath d='M8 1v3m4-3v3m4-3v3M8 20v3m4-3v3m4-3v3M1 8h3m-3 4h3m-3 4h3M20 8h3m-3 4h3m-3 4h3'/%3E%3C/svg%3E");
+}

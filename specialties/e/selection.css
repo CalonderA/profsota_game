@@ -1,0 +1,6 @@
+@import url('../../shared/css/lab-selection.css');
+
+.electric-lab { --lab-selection-background: url('../../assets/electric-lab-selection.png'); }
+.electric-lab #startScreen h1::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffd080'%3E%3Cpath d='M15 1L3 14h8L8 23l13-15h-8z'/%3E%3C/svg%3E");
+}

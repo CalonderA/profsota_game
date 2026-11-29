@@ -1,0 +1,6 @@
+{
+  "asset": "it-office-terminal.png",
+  "source": "it-office-selection.png",
+  "generator": "image_gen.imagegen (built-in edit)",
+  "prompt": "Edit this existing game background with a single localized change: replace ONLY the image of the college building displayed inside the RIGHTMOST desktop monitor with a realistic dark developer terminal window. Terminal has near-black navy background, small readable monospaced green/cyan/white command lines, a shell prompt such as dev@sota:~$, a few npm build and git status lines and a green successful build message, a cursor at the bottom. Match the exact monitor perspective, screen boundaries and subtle realistic screen glow. Preserve the monitor bezel and stand. Preserve ALL other pixels and composition as closely as possible: left monitor with code, dark empty left half, office, warm hanging lamp, server racks, chair, plants, keyboard, mouse, headphones and mug. Do not change the room or add UI outside the right monitor. Keep the original dimensions and wide landscape aspect ratio. Return the generated local image filesystem path in output hint."
+}

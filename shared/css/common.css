@@ -67,6 +67,8 @@
   .meter.low i{background:linear-gradient(90deg,#d6453a,#f4796b)!important;animation:pulseBar .7s infinite alternate}
   @keyframes pulseBar{from{opacity:.55}to{opacity:1}}
   .hud .stat:has(#hpMeter),
+  .hud .stat:has(#floorLabel),
+  .hud .stat:has(#comboVal),
   .hud .stat:has(#distVal) {
     display: none !important;
   }
@@ -860,6 +862,42 @@
   color: #fbbf24 !important;
 }
 
+/* Character selection: keep the whole card reachable on short screens. */
+#startScreen { align-items: flex-start; padding: 24px; scrollbar-color: var(--amber-dim) var(--panel); scrollbar-width: thin; }
+#startScreen > .card { max-width: 760px; margin-block: auto; flex-shrink: 0; padding: 24px 28px; }
+#startScreen h1 { font-size: clamp(24px, 3vw, 34px); }
+#startScreen .sub { max-width: 580px; margin: 10px auto 22px; }
+#startScreen .skins-title { text-align: left; font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: .06em; margin-bottom: 12px; }
+#startScreen .skins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+#startScreen .skinbtn { position: relative; min-width: 0 !important; width: 100% !important; padding: 14px 10px 18px !important; gap: 10px !important; border-radius: 16px; background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--skin-accent) 12%, transparent), transparent 75%), rgba(255,255,255,.025); }
+#startScreen .skinbtn:hover { border-color: var(--amber-dim); transform: translateY(-3px); }
+#startScreen .skinbtn.sel { border-color: var(--amber); background-color: rgba(242,164,65,.08); box-shadow: inset 0 0 0 1px rgba(242,164,65,.22), 0 8px 24px rgba(0,0,0,.2); }
+#startScreen .skinbtn:focus-visible { outline: 2px solid var(--amber-2); outline-offset: 4px; }
+#startScreen .skinbtn canvas { max-width: 100%; height: auto !important; aspect-ratio: 7 / 8; cursor: pointer; image-rendering: pixelated; }
+#startScreen .skin-btn-name { max-width: 100% !important; font-size: 13px !important; min-height: 33px; display: flex; align-items: center; justify-content: center; }
+.skin-status { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 3px 9px; border: 1px solid var(--edge); border-radius: 20px; }
+.sel .skin-status { color: var(--amber-2); border-color: var(--amber-dim); background: rgba(242,164,65,.1); }
+#startScreen .skin-desc { margin-bottom: 12px; padding: 14px 18px; border-left: 3px solid var(--amber); }
+.start-guide { text-align: left; margin-bottom: 16px; border-bottom: 1px solid var(--edge); }
+.start-guide summary { cursor: pointer; color: var(--muted); padding: 10px 0; font-size: 13px; }
+.start-guide summary:hover { color: var(--amber-2); }
+.start-guide .rules { margin: 4px 0 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#startScreen .btnrow { display: grid; grid-template-columns: 1fr 1fr; }
+#startScreen .btnrow .btn { text-decoration: none; padding: 13px 12px; }
+@media (max-width: 540px) {
+  #startScreen { padding: 12px; }
+  #startScreen > .card { padding: 18px 14px; }
+  #startScreen .skins { gap: 6px; }
+  #startScreen .skinbtn { padding: 10px 5px !important; }
+  #startScreen .skin-btn-name { font-size: 11px !important; min-height: 42px; overflow-wrap: anywhere; }
+  .skin-status { font-size: 9px; padding: 3px 5px; letter-spacing: 0; }
+  #startScreen .btnrow { grid-template-columns: 1fr; }
+  .start-guide .rules { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #startScreen .skinbtn { transition: none; }
+}
+
 /* ============================================================
    Маркеры входа и выхода в мини-игре теплотрассы
    ============================================================ */
@@ -935,4 +973,84 @@
 }
 .mg-close-btn:active {
   transform: scale(0.94);
+}
+
+/* Shared visual foundations for the game shell and entry screens. */
+:root {
+  --panel: #14171c;
+  --edge: #303238;
+  --text: #eceef2;
+  --muted: #a3a5ae;
+  --amber: #efb45c;
+  --amber-2: #ffdb9e;
+}
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: radial-gradient(ellipse at 12% 0%, #202b39 0%, transparent 48%),
+    radial-gradient(ellipse at 95% 100%, #2b2119 0%, transparent 45%), #0b0e13;
+  padding: 16px;
+}
+#app { width: min(1320px, 100%); gap: 12px; padding-top: 0; }
+#app > .brand-header-bar {
+  position: relative; inset: auto; z-index: 60; flex: none;
+  min-height: 48px; padding: 8px 4px; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; backdrop-filter: none;
+}
+#app .brand-header-logo { gap: 10px; }
+#app .brand-header-title { font-size: 15px; letter-spacing: .1em; }
+#app .brand-header-back { margin-left: auto; border-radius: 9px; min-height: 34px; padding: 6px 14px; }
+#app .hud {
+  padding: 12px 16px; gap: 10px; border-radius: 14px;
+  background: linear-gradient(120deg, #1c222b, #16191f);
+  border-color: #333a44; box-shadow: 0 8px 24px #0003;
+}
+#app .hud .brand { padding-top: 0; line-height: 1.5; }
+.stat { border-color: #ffffff08; background: #ffffff04; padding: 6px 10px; font-size: 10px; }
+.stat b { font-variant-numeric: tabular-nums; font-size: 15px; }
+.meter { height: 6px; background: #080c12; }
+#stage { border-color: #343a43; border-radius: 18px; box-shadow: 0 24px 64px #0005; }
+.screen {
+  background: radial-gradient(ellipse at 50% 25%, #28313ddb, #0b0e13f2 80%);
+  backdrop-filter: blur(8px);
+}
+.card {
+  background: linear-gradient(145deg, #20252dfc, #14181ffb);
+  border-color: #3b4048; border-radius: 22px;
+  box-shadow: 0 28px 80px #0007, inset 0 1px 0 #ffffff0a;
+}
+#startScreen > .card { padding: 26px 30px; }
+#startScreen .spec-banner {
+  margin-bottom: 24px; padding: 12px 14px;
+  background: #0c111766; border-color: #ffffff0c; border-radius: 12px;
+}
+#startScreen h1 { text-align: left; letter-spacing: -.025em; line-height: 1.15; font-weight: 800; }
+#startScreen .sub { text-align: left; max-width: none; line-height: 1.7; margin-bottom: 24px; }
+#startScreen .skins-title { color: var(--amber-2); font-size: 11px; letter-spacing: .14em; }
+#startScreen .skinbtn { border-color: #ffffff14; background-color: #0c11174d; }
+#startScreen .skinbtn.sel { border-color: var(--amber); background-color: #efb45c0c; box-shadow: inset 0 0 0 1px #efb45c33, 0 10px 28px #0003; }
+#startScreen .skinbtn canvas { border-radius: 12px; }
+#startScreen .skinbtn.sel .skin-btn-name { color: var(--amber-2) !important; }
+#startScreen .skin-desc { background: #0c111755; border-color: #ffffff0c; border-left-color: var(--amber); border-radius: 12px; line-height: 1.65; }
+#startScreen .skin-desc .who { font-size: 15px; }
+#startScreen .skin-desc .say { border-left: 0; padding-left: 0; font-size: 12px; }
+.btn {
+  border-radius: 12px; letter-spacing: 0; min-height: 46px;
+  background: linear-gradient(180deg, #ffda9b, #ecad50);
+  box-shadow: 0 6px 18px #efb45c20, inset 0 1px 0 #ffffff60;
+}
+.btn.ghost { background: #ffffff05; box-shadow: inset 0 0 0 1px #ffffff1a; }
+.btn:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--amber-2); outline-offset: 4px; }
+.rules div { background: #0b10164d; border-color: #ffffff0c; }
+.ans { border-radius: 12px; }
+@media (max-width: 760px), (max-height: 450px) {
+  body { padding: max(6px, env(safe-area-inset-top)) 8px max(6px, env(safe-area-inset-bottom)); }
+  #app { gap: 8px; }
+  #app > .brand-header-bar { min-height: 36px; padding: 0 2px; }
+  #app .hud { padding: 8px; gap: 5px; }
+  #app .hud .brand { font-size: 10px; }
+  .stat { padding: 4px 6px; font-size: 9px; }
+  .stat b { font-size: 12px; }
+  #startScreen > .card { padding: 20px 16px; border-radius: 18px; }
+  #startScreen .spec-banner { margin-bottom: 20px; gap: 10px; flex-wrap: wrap; }
+  #startScreen .sub { font-size: 13px; margin-bottom: 20px; }
 }

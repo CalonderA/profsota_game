@@ -1,5 +1,63 @@
 ﻿/* Локальные адаптации лаборатории; общий интерфейс остаётся прежним. */
 #toast { max-width: calc(100% - 24px); white-space: normal; text-align: center; box-sizing: border-box; }
+.ksk-play-hint{box-sizing:border-box;display:flex;align-items:center;gap:14px;flex:none;margin:12px 24px;padding:12px 20px;border:1px solid #66557566;border-radius:16px;background:#24202e;box-shadow:0 5px 25px #0002;color:#e2d8ed}
+.ksk-play-hint>svg{display:block;width:208px;height:auto;flex:0 0 208px}
+.ksk-play-hint>div{min-width:0}
+/* The workshop guide follows the current repair action. */
+body .pc-service>.pc-help-card{display:flex;align-items:center;gap:20px;box-sizing:border-box;margin:10px 24px 0;padding:12px 20px 12px 12px;border:1px solid #8b74ad38;border-radius:16px;background:linear-gradient(110deg,#30283fdd,#20212deb 65%);box-shadow:inset 0 1px #ffffff08,0 8px 24px #0002}
+.pc-help-art{display:block;width:132px;height:auto;flex:0 0 132px}
+.pc-help-copy{min-width:0}
+.pc-help-label{display:block;margin-bottom:5px;font-size:10px;line-height:1.3;font-weight:600;letter-spacing:1.6px;color:#b69dce}
+body .pc-help-card .pc-help-title{margin:0;color:#f0e9f8;font-size:18px;font-weight:650;line-height:1.3}
+body .pc-help-card .pc-help-text{margin:5px 0 0;color:#c4bdcf;font-size:14px;line-height:1.5;max-width:900px}
+.pc-help-fan{transform-origin:80px 48px;animation:pc-help-fan 12s linear infinite}
+@keyframes pc-help-fan{to{transform:rotate(360deg)}}
+@media(min-width:1001px){body .pc-service[open]{grid-template-rows:minmax(65px,max-content) auto minmax(0,1fr) 136px}}
+@media(min-width:1600px){body .pc-service[open]{grid-template-rows:minmax(90px,max-content) auto minmax(0,1fr) 160px}}
+@media(min-width:1001px) and (max-height:800px){
+ body .pc-service[open]{grid-template-rows:minmax(65px,max-content) auto minmax(0,1fr) 122px}
+ body .pc-service>.pc-help-card{margin:6px 20px 0;padding:8px 14px;gap:14px}
+ .pc-help-art{width:90px;flex-basis:90px}
+ body .pc-help-card .pc-help-title{font-size:16px}
+ body .pc-help-card .pc-help-text{font-size:13px}
+}
+@media(max-width:760px){
+ body .pc-service>.pc-help-card{margin:8px 10px 0;padding:12px;gap:12px;border-radius:12px}
+ .pc-help-art{width:76px;flex-basis:76px}
+ .pc-help-label{font-size:9px;letter-spacing:1px}
+ body .pc-help-card .pc-help-title{font-size:15px}
+ body .pc-help-card .pc-help-text{font-size:12px;line-height:1.45}
+}
+@media(prefers-reduced-motion:reduce){.pc-help-fan{animation:none}}
+body .ksk-network[open]{grid-template-rows:auto auto minmax(0,1fr) auto}
+body .ksk-network>.ksk-play-hint{margin:0;grid-column:1 / -1;grid-row:2}
+body .ksk-network>.nw-layout{grid-row:3}
+body .ksk-network>.nw-footer{grid-row:4}
+@media(max-width:760px) and (max-height:500px) and (orientation:landscape){
+ body .ksk-network[open]{grid-template-rows:auto auto minmax(0,1fr)}
+ body .ksk-network>.nw-footer{grid-row:3}
+}
+@media(max-height:800px) and (min-width:761px){
+ body .ksk-play-hint{padding:8px 14px;margin-top:6px;margin-bottom:6px}
+ body .ksk-play-hint>svg{width:150px;flex-basis:150px}
+}
+body .ksk-play-hint h3{margin:0;font-size:16px;color:#e2d8ed}
+body .ksk-play-hint p{margin:4px 0 0;font-size:14px;line-height:1.65;color:#b6acbf}
+.ksk-demo-pointer,.ksk-demo-move{animation:ksk-demo-move 4s ease-in-out infinite}
+.ksk-demo-wire{stroke-dasharray:100;animation:ksk-demo-wire 4s ease-in-out infinite}
+@keyframes ksk-demo-move{0%,15%{transform:translateX(0)}55%,85%{transform:translateX(130px)}95%,100%{transform:translateX(0)}}
+@keyframes ksk-demo-wire{0%,15%{stroke-dashoffset:100}55%,85%{stroke-dashoffset:0}95%,100%{stroke-dashoffset:100}}
+@media(max-width:760px){
+ .ksk-play-hint{margin:8px 12px;padding:10px 12px;gap:10px;flex-wrap:wrap}
+ .ksk-play-hint>svg{width:120px;flex-basis:120px}
+ .ksk-play-hint>div{flex:1 1 160px}
+ body .ksk-play-hint h3{font-size:14px}
+ body .ksk-play-hint p{font-size:12px;line-height:1.45}
+}
+@media(prefers-reduced-motion:reduce){
+ .ksk-demo-pointer,.ksk-demo-move{animation:none;transform:translateX(130px)}
+ .ksk-demo-wire{animation:none;stroke-dashoffset:0}
+}
 @media (max-width: 600px) { .hud .brand { padding-top: 30px; } }
 .ksk-exit-confirm{box-sizing:border-box;width:min(500px,calc(100vw - 32px));max-width:none;padding:0;border:0;border-radius:14px;background:transparent;color:var(--text);font:inherit}
 .ksk-exit-confirm::backdrop{background:rgba(13,11,10,.92);backdrop-filter:blur(6px)}
