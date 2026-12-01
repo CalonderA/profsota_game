@@ -1,8 +1,8 @@
 /* IT-центр: модуль существующего Canvas-движка. Все координаты в мировых пикселях. */
 'use strict';
 const P_STATIONS = [
-  {x:6,y:6,type:0}, {x:15,y:6,type:1}, {x:18,y:3,type:2},
-  {x:9,y:10,type:3}
+  {x:6,y:6,type:0}, {x:17,y:8,type:1}, {x:18,y:3,type:2},
+  {x:8,y:12,type:3}
 ];
 const P_NAMES = ['DEV-01 · Приложения','NET-02 · Сети','SRV-03 · Сервер','GAME-04 · Игры'];
 // Мебель занимает клетки за рабочими точками; перед каждой есть свободный проход.
@@ -24,7 +24,10 @@ function startGame(){
 }
 function pRect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
 function pText(t,x,y,size=10,c='#a8bacc',align='left'){
- ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillStyle=c;ctx.fillText(t,x,y);
+ ctx.save();ctx.font=`bold ${size>=8?Math.max(11,size):size}px "Trebuchet MS", sans-serif`;
+ ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.strokeStyle='#101820';ctx.lineWidth=2;ctx.lineJoin='round';
+ ctx.strokeText(t,Math.round(x),Math.round(y));ctx.fillStyle=c==='#a8bacc'?'#d9e4f0':c;
+ ctx.fillText(t,Math.round(x),Math.round(y));ctx.restore();
 }
 function pBox(x,y,w,h,depth,top='#343e55',front='#20293d'){
  pRect(x+5,y+8,w,h+depth,'#0b101ba0');pRect(x,y,w,h,top);pRect(x,y+h,w,depth,front);
@@ -96,7 +99,8 @@ function drawPBackWall(now){
  for(let x=44;x<980;x+=58){pRect(x,14,2,65,'#2b3045');pRect(x+6,19,40,1,'#32384d');}
  pRect(44,84,924,4,'#6955b7');pGlow(470,70,260,'#7054c333');
  pBox(240,22,365,40,10,'#252941','#11172a');pRect(248,26,349,2,'#b49aef');
- pText('СОТА · IT-ЦЕНТР',422,53,25,'#e1d4ff','center');pText('09.02.07  /  СОЗДАВАЙ БУДУЩЕЕ',422,74,9,'#7ed7ec','center');
+ pText('СОТА · IT-ЦЕНТР',422,45,23,'#e1d4ff','center');
+ pText('09.02.07  /  СОЗДАВАЙ БУДУЩЕЕ',422,58,11,'#7ed7ec','center');
  pText('SERVER ROOM',740,48,16,'#80dcf3','center');pText('ONLINE  •  24 / 7',740,65,9,'#82baa9','center');
  // Серверная за стеклом: стойки, кабельный лоток, охлаждение.
  pRect(572,88,308,112,'#172b3b');pGlow(716,151,160,'#2788da35');
@@ -109,7 +113,6 @@ function drawPBackWall(now){
  pRect(574,96,5,118,'#65859e');pRect(579,96,2,115,'#c4eaff66');
  for(let xx=591;xx<870;xx+=76){pRect(xx,175,43,1,'#c6eaff55');for(let i=0;i<23;i++)pRect(xx+i*2,147+i*2,2,12,'#d3f1ff18');}
  pRect(580,210,296,3,'#59bbeb');pGlow(733,211,122,'#218dea22');
- pText('ВХОД →',883,207,9,'#78d7e6');
  pVent(814,109,49,25);pVent(60,29,59,24);
  for(const xx of [155,629,835])pLamp(xx,77,'#d488ff');
  pLamp(930,156,'#9bd9ff');
@@ -144,7 +147,11 @@ function drawPProps(now){
  // Small wall-mounted equipment does not occupy walking tiles.
  pVent(971,394,29,37);pRect(978,440,18,29,'#334459');pRect(981,444,12,2,'#66d7db');
  for(let yy=451;yy<466;yy+=4)pRect(981,yy,12,1,'#171f30');
- pText('IT / СОТА',470,555,27,'#45425e','center');pText('СОЗДАВАЙ. ПРОБУЙ. ИГРАЙ.',470,575,9,'#72748e','center');
+ // Keep the floor lettering in the open aisle, clear of the game station.
+ pRect(487,523,226,61,'#1b2032');
+ pRect(487,523,226,1,'#667396');pRect(487,583,226,1,'#667396');
+ pText('IT / СОТА',600,553,27,'#c7c3e8','center');
+ pText('СОЗДАВАЙ. ПРОБУЙ. ИГРАЙ.',600,575,10,'#b4c6de','center');
 }
 
 function pMonitor(x,y,kind,now){

@@ -1,6 +1,6 @@
 /* Лаборатория КСК: карта и Canvas-оборудование для общего движка СОТА. */
 'use strict';
-const KSK_STATIONS=[{x:5,y:5,type:0},{x:11,y:5,type:1},{x:18,y:4,type:2},{x:6,y:10,type:3},{x:17,y:10,type:4}];
+const KSK_STATIONS=[{x:4,y:5,type:0},{x:11,y:5,type:1},{x:18,y:4,type:2},{x:5,y:12,type:3},{x:18,y:12,type:4}];
 const KSK_NAMES=['Сборка ПК','Диагностика','Серверное оборудование','Ремонт и обслуживание','Прокладка сети'];
 function setupKskMap(m){
  // The KSK desk is at rows 11–13; clear the shared map's old desk footprint.
@@ -25,7 +25,12 @@ function startGame(){
  state='playing';updateHUD();toast('Выполните задания на пяти станциях и подойдите к выходу.');
 }
 function kr(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
-function kt(t,x,y,size=10,c='#b9d4df',align='left'){ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillStyle=c;ctx.fillText(t,x,y);}
+function kt(t,x,y,size=10,c='#b9d4df',align='left'){
+ ctx.save();ctx.font=`bold ${size>=8?Math.max(11,size):size}px "Trebuchet MS", sans-serif`;
+ ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.strokeStyle='#101820';ctx.lineWidth=2;ctx.lineJoin='round';
+ ctx.strokeText(t,Math.round(x),Math.round(y));ctx.fillStyle=c==='#b9d4df'?'#e0edf3':c;
+ ctx.fillText(t,Math.round(x),Math.round(y));ctx.restore();
+}
 function kb(x,y,w,h,d,top='#6e7f8d',front='#303f50'){
  kr(x+5,y+8,w,h+d,'#080e19a0');kr(x,y,w,h,top);kr(x,y+h,w,d,front);kr(x,y,w,2,'#a8b9c4');kr(x+w-4,y+2,4,h+d-2,'#172433');kr(x+2,y+h,w-6,2,'#596d7c');
 }
@@ -79,7 +84,8 @@ function drawKskBackWall(now){
  kr(0,0,VW,88,'#172333');for(let x=48;x<960;x+=56){kr(x,12,2,69,'#3e5262');kr(x+6,18,39,1,'#314657');}
  wire([42,78,42,17,925,17,925,84],'#506c7d',4);kr(44,84,924,4,'#47758b');
  kb(212,23,476,42,12,'#253d50','#142636');kr(221,26,458,2,'#60c5d8');
- kt('СОТА · ЛАБОРАТОРИЯ КСК',450,52,23,'#daeff6','center');kt('09.02.01  /  КОМПЬЮТЕРНЫЕ СИСТЕМЫ И КОМПЛЕКСЫ',450,70,9,'#6bd7df','center');
+ kt('СОТА · ЛАБОРАТОРИЯ КСК',450,47,21,'#daeff6','center');
+ kt('09.02.01  /  КОМПЬЮТЕРНЫЕ СИСТЕМЫ И КОМПЛЕКСЫ',450,60,8,'#6bd7df','center');
  kLamp(80,29);kLamp(757,30,94);kVent(899,35,53,26);
  // Component shelves and a schematic in the upper assembly bay.
  kShelf(91,95,114);kb(219,96,111,52,6,'#52788c','#233c50');kr(224,101,100,43,'#19384e');kt('СБОРКА / ATX',231,114,10,'#99dfec');wire([233,124,256,124,256,137,277,137,277,122,311,122],'#71b5c9');kr(252,120,12,12,'#92a9af');
@@ -88,10 +94,10 @@ function drawKskBackWall(now){
  kr(616,88,264,153,'#133044');for(let i=0;i<4;i++)kRack(630+i*57,92,i+1,now);
  kr(617,117,262,124,'#8bd9f313');kr(616,117,264,3,'#82b5c7');kr(616,238,264,5,'#387890');
  for(let xx=616;xx<=880;xx+=66){kr(xx,118,3,122,'#577f98');kr(xx+3,121,1,115,'#a5e4f53b');for(let i=0;i<22;i++)kr(xx+8+i*2,154+i*2,2,14,'#b8edff12');}
- kt('СЕРВЕРНАЯ',748,111,10,'#b7e8f3','center');kt('ВХОД →',892,238,8,'#79dce4');kg(748,237,115,'#209dc528');
+ kt('СЕРВЕРНАЯ',748,111,10,'#b7e8f3','center');kg(748,237,115,'#209dc528');
 }
 function drawKskProps(now){
- kShelf(49,361,72);kShelf(49,463,72);kLamp(155,358,82);kLamp(686,358,95);
+ kShelf(49,361,72);kShelf(49,463,72);kLamp(155,358,82);kLamp(850,300,95);
  // Tool drawers and wall pegboard in the network bay.
  kb(886,367,67,7,117,'#8295a1','#344c60');kr(891,378,55,58,'#213a4d');
  for(let j=0;j<5;j++)for(let i=0;i<6;i++)kr(895+i*8,383+j*10,1,1,'#7190a0');
@@ -102,11 +108,13 @@ function drawKskProps(now){
  kr(441,486,130,88,'#132736');kb(447,501,119,29,13,'#7d919e','#334c5f');
  kScreen(456,463,'wave',now);kKeyboard(459,508,37);kr(525,511,10,10,'#d4d5cc');kr(527,511,6,3,'#5c6261');kPlant(550,509);
  for(let xx of [462,524]){kb(xx,550,24,10,10,'#697f8f','#2c4356');kr(xx+3,568,3,8,'#192e40');kr(xx+18,568,3,8,'#192e40');}
- kPlant(588,566);kb(893,544,47,25,27,'#a28c6d','#695b4e');kr(911,544,5,52,'#c7b791');kt('ATX',898,584,9,'#d8d1b8');
+ kPlant(588,566);kb(650,544,47,25,27,'#a28c6d','#695b4e');kr(668,544,5,52,'#c7b791');kt('ATX',655,584,9,'#d8d1b8');
  kg(163,224,125,'#55cde51b');kg(756,430,130,'#42bacb1e');
 }
 function drawKskStation(type,done,hard,now){
- ctx.save();ctx.translate(0,-44);kg(0,27,74,done?'#5accb41a':'#deb25d24');
+ ctx.save();ctx.translate(0,-44);
+ const stationScale=type===2?1:124/158;
+ ctx.scale(stationScale,stationScale);kg(0,27,74,done?'#5accb41a':'#deb25d24');
  if(type===2){kb(-42,9,84,28,12,'#6d8a9c','#2d485b');kScreen(-27,-28,'status',now);kKeyboard(-28,24,40);kr(21,25,7,10,'#a5c2ca');wire([-34,17,-43,17,-43,-24,-52,-24],'#54bdc2',2);}
  else {
   kb(-79,0,158,36,13,'#8a9ba4','#3d5364');kr(-76,3,152,2,'#c3cdd0');

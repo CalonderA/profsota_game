@@ -1,4 +1,4 @@
-﻿window.MINI_GAMES = window.MINI_GAMES || {};
+window.MINI_GAMES = window.MINI_GAMES || {};
 window.registerMinigame = window.registerMinigame || function(id, cfg){ window.MINI_GAMES[id] = cfg; };
 window.STATION_RENDERERS = window.STATION_RENDERERS || {};
 window.registerStationRenderer = window.registerStationRenderer || function(spec, fn){ window.STATION_RENDERERS[spec] = fn; };
@@ -12,7 +12,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
      Мини-игра «Аварийный байпас теплосети» (bypass)
      ============================================================ */
   const BYPASS_CFG = {
-    TIME_MS: 25000,
+
     REWARD: 200,
     CLOSE_DELAY_MS: 1500
   };
@@ -20,7 +20,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
   const bypassGame = {
     active: false,
     phase: 'idle',
-    deadline: 0,
+
     rafId: 0,
     closeTimer: null,
     step: 1,
@@ -47,7 +47,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
     bypassGame.valves = { bypass: false, inlet: true, outlet: true, drain: false };
 
     updateBypassUI();
-    updateBypassTimerUI(BYPASS_CFG.TIME_MS);
+
 
     el('bypassBannerTitle').textContent = 'Аварийное переключение на байпас';
     el('bypassBannerText').textContent =
@@ -180,29 +180,6 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
     if (!bypassGame.active || bypassGame.phase !== 'intro') return;
     el('bypassBanner').classList.add('hidden');
     bypassGame.phase = 'playing';
-    bypassGame.deadline = performance.now() + BYPASS_CFG.TIME_MS;
-    bypassGame.rafId = requestAnimationFrame(tickBypassTimer);
-  }
-
-  function tickBypassTimer(now){
-    if (!bypassGame.active || bypassGame.phase !== 'playing') return;
-    const left = bypassGame.deadline - now;
-    updateBypassTimerUI(left);
-    if (left <= 0){
-      finishBypass(false);
-      return;
-    }
-    bypassGame.rafId = requestAnimationFrame(tickBypassTimer);
-  }
-
-  function updateBypassTimerUI(msLeft){
-    const bar = el('bypassTimerBar');
-    const txt = el('bypassTimerText');
-    if (!bar || !txt) return;
-    const sec = (Math.max(0, msLeft) / 1000).toFixed(1) + ' с';
-    txt.textContent = sec;
-    const pct = clamp(msLeft / BYPASS_CFG.TIME_MS, 0, 1) * 100;
-    bar.style.width = pct.toFixed(1) + '%';
   }
 
   function finishBypass(won){
@@ -222,10 +199,10 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
       el('bypassBannerText').textContent =
         'Байпас держит циркуляцию теплоносителя, гидроудар предотвращён, давление сброшено. Награда: +' + BYPASS_CFG.REWARD + ' очков.';
     } else {
-      updateBypassTimerUI(0);
+
       if (sfx.bad) sfx.bad();
       flash = 0.35; flashColor = '255,110,90';
-      el('bypassBannerTitle').textContent = 'Время ликвидации истекло';
+      el('bypassBannerTitle').textContent = 'Авария не устранена';
       el('bypassBannerText').textContent =
         'Сработала централизованная автоматика отключения (+0 очков). Смена в цеху продолжается.';
     }
@@ -242,7 +219,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
      Мини-игра «Балансировка теплообменника» (exchanger)
      ============================================================ */
   const EXCHANGER_CFG = {
-    TIME_MS: 25000,
+
     REWARD: 200,
     CLOSE_DELAY_MS: 1500
   };
@@ -250,7 +227,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
   const exchangerGame = {
     active: false,
     phase: 'idle',
-    deadline: 0,
+
     rafId: 0,
     closeTimer: null,
     isCounterflow: false,
@@ -279,7 +256,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
     el('flowModeBadge').className = 'flow-mode-badge';
 
     recalcExchangerKpd();
-    updateExchangerTimerUI(EXCHANGER_CFG.TIME_MS);
+
 
     el('exchangerBannerTitle').textContent = 'Балансировка пластинчатого теплообменника';
     el('exchangerBannerText').textContent =
@@ -367,29 +344,6 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
     if (!exchangerGame.active || exchangerGame.phase !== 'intro') return;
     el('exchangerBanner').classList.add('hidden');
     exchangerGame.phase = 'playing';
-    exchangerGame.deadline = performance.now() + EXCHANGER_CFG.TIME_MS;
-    exchangerGame.rafId = requestAnimationFrame(tickExchangerTimer);
-  }
-
-  function tickExchangerTimer(now){
-    if (!exchangerGame.active || exchangerGame.phase !== 'playing') return;
-    const left = exchangerGame.deadline - now;
-    updateExchangerTimerUI(left);
-    if (left <= 0){
-      finishExchanger(false);
-      return;
-    }
-    exchangerGame.rafId = requestAnimationFrame(tickExchangerTimer);
-  }
-
-  function updateExchangerTimerUI(msLeft){
-    const bar = el('exchangerTimerBar');
-    const txt = el('exchangerTimerText');
-    if (!bar || !txt) return;
-    const sec = (Math.max(0, msLeft) / 1000).toFixed(1) + ' с';
-    txt.textContent = sec;
-    const pct = clamp(msLeft / EXCHANGER_CFG.TIME_MS, 0, 1) * 100;
-    bar.style.width = pct.toFixed(1) + '%';
   }
 
   function finishExchanger(won){
@@ -409,10 +363,10 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
       el('exchangerBannerText').textContent =
         'Схема противотока и точный расход обеспечили идеальную передачу тепла без потерь. Награда: +' + EXCHANGER_CFG.REWARD + ' очков.';
     } else {
-      updateExchangerTimerUI(0);
+
       if (sfx.bad) sfx.bad();
       flash = 0.35; flashColor = '255,110,90';
-      el('exchangerBannerTitle').textContent = 'Время балансировки истекло';
+      el('exchangerBannerTitle').textContent = 'Балансировка не завершена';
       el('exchangerBannerText').textContent =
         'Теплопункт оставлен на базовом режиме с пониженным КПД (+0 очков). Смена в цеху продолжается.';
     }
@@ -430,7 +384,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
      Мини-игра «Сборка теплотрассы» (поворот труб для ТС)
      ============================================================ */
   const PIPES_CFG = {
-    TIME_MS: 25000,
+
     REWARD: 200,
     CLOSE_DELAY_MS: 1500
   };
@@ -438,7 +392,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
   const pipeGame = {
     active: false,
     phase: 'idle',
-    deadline: 0,
+
     grid: [],
     rafId: 0,
     closeTimer: null
@@ -495,7 +449,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
 
     el('pipeStatus').textContent = 'Контур: разомкнут';
     el('pipeStatus').className = 'pipe-pill status';
-    updatePipeTimerUI(PIPES_CFG.TIME_MS);
+
 
     el('pipeBannerTitle').textContent = 'Собери контур теплотрассы!';
     el('pipeBannerText').textContent =
@@ -514,32 +468,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
     if (!pipeGame.active || pipeGame.phase !== 'intro') return;
     el('pipeBanner').classList.add('hidden');
     pipeGame.phase = 'playing';
-    pipeGame.deadline = performance.now() + PIPES_CFG.TIME_MS;
-    pipeGame.rafId = requestAnimationFrame(tickPipeTimer);
     checkPipeConnections();
-  }
-
-  function updatePipeTimerUI(msLeft){
-    const bar = el('pipeTimerBar');
-    const txt = el('pipeTimerText');
-    const sec = (Math.max(0, msLeft) / 1000).toFixed(1) + ' с';
-    txt.textContent = sec;
-    const pct = clamp((msLeft / PIPES_CFG.TIME_MS) * 100, 0, 100);
-    bar.style.width = pct + '%';
-    const stateCls = pct <= 30 ? ' low' : (pct <= 55 ? ' warn' : '');
-    bar.className = 'pipe-timer-fill' + stateCls;
-    txt.className = 'pipe-pill timer' + (pct <= 30 ? ' low' : '');
-  }
-
-  function tickPipeTimer(now){
-    if (!pipeGame.active || pipeGame.phase !== 'playing') return;
-    const left = pipeGame.deadline - now;
-    updatePipeTimerUI(left);
-    if (left <= 0){
-      finishPipes(false);
-      return;
-    }
-    pipeGame.rafId = requestAnimationFrame(tickPipeTimer);
   }
 
   function generatePipeGrid(){
@@ -680,11 +609,11 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
       el('pipeBannerTitle').textContent = 'Контур теплотрассы собран!';
       el('pipeBannerText').textContent = 'Горячая вода пошла в дома! Награда за сборку: +' + PIPES_CFG.REWARD + ' очков.';
     } else {
-      updatePipeTimerUI(0);
+
       sfx.bad();
       flash = 0.35; flashColor = '255,110,90';
-      el('pipeBannerTitle').textContent = 'Время вышло — контур не собран';
-      el('pipeBannerText').textContent = 'Таймер 25.0 с истёк (+0 очков). Теплотрасса перезапущена в аварийном режиме.';
+      el('pipeBannerTitle').textContent = 'Контур не собран';
+      el('pipeBannerText').textContent = 'Теплотрасса перезапущена в аварийном режиме (+0 очков).';
     }
 
     const btn = el('pipeStartBtn');
@@ -944,11 +873,11 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
   /* ============================================================
      Мини-игра «Настройка газовой горелки котла» (burner)
      ============================================================ */
-  const BURNER_CFG = { TIME_MS: 25000, REWARD: 200, CLOSE_DELAY_MS: 1400 };
+  const BURNER_CFG = { REWARD: 200, CLOSE_DELAY_MS: 1400 };
   const burnerGame = {
     active: false, phase: 'idle',
     gas: 40, air: 28,
-    deadline: 0, rafId: 0, closeTimer: null
+    rafId: 0, closeTimer: null
   };
 
   function cleanupBurner(){
@@ -972,7 +901,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
     if (el('burnerAirVal')) el('burnerAirVal').textContent = '28%';
     const lockBtn = el('burnerLockBtn');
     if (lockBtn){ lockBtn.classList.add('disabled'); lockBtn.disabled = true; }
-    updateBurnerTimerUI(BURNER_CFG.TIME_MS);
+
 
     if (el('burnerBannerTitle')) el('burnerBannerTitle').textContent = 'Настройка газовой горелки котла';
     if (el('burnerBannerText')) el('burnerBannerText').textContent =
@@ -1037,27 +966,13 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
     if (!burnerGame.active || burnerGame.phase !== 'intro') return;
     if (el('burnerBanner')) el('burnerBanner').classList.add('hidden');
     burnerGame.phase = 'playing';
-    burnerGame.deadline = performance.now() + BURNER_CFG.TIME_MS;
     burnerGame.rafId = requestAnimationFrame(tickBurner);
-  }
-
-  function updateBurnerTimerUI(msLeft){
-    const bar = el('burnerTimerBar'), txt = el('burnerTimerText');
-    if (!bar || !txt) return;
-    txt.textContent = (Math.max(0, msLeft) / 1000).toFixed(1) + ' с';
-    const pct = clamp((msLeft / BURNER_CFG.TIME_MS) * 100, 0, 100);
-    bar.style.width = pct + '%';
-    const st = pct <= 30 ? ' low' : (pct <= 55 ? ' warn' : '');
-    bar.className = 'pipe-timer-fill' + st;
-    txt.className = 'pipe-pill timer' + (pct <= 30 ? ' low' : '');
   }
 
   function tickBurner(now){
     if (!burnerGame.active || burnerGame.phase !== 'playing') return;
-    const left = burnerGame.deadline - now;
-    updateBurnerTimerUI(left);
+
     drawBurnerCanvas(now);
-    if (left <= 0){ finishBurner(false); return; }
     burnerGame.rafId = requestAnimationFrame(tickBurner);
   }
 
@@ -1115,7 +1030,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
       if (el('burnerBannerText')) el('burnerBannerText').textContent = 'Котёл вышел на расчётный КПД с минимальными выбросами. Награда: +' + BURNER_CFG.REWARD + ' очков, +20 света.';
     } else {
       sfx.bad(); flash = 0.3; flashColor = '255,100,100';
-      if (el('burnerBannerTitle')) el('burnerBannerTitle').textContent = 'Время настройки истекло';
+      if (el('burnerBannerTitle')) el('burnerBannerTitle').textContent = 'Настройка не завершена';
       if (el('burnerBannerText')) el('burnerBannerText').textContent = 'Режим горения не зафиксирован. Можно повторить настройку у котла.';
     }
     const btn = el('burnerStartBtn');
@@ -1128,7 +1043,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
      Мини-игра «Поверка и продувка манометров» (manometer)
      ============================================================ */
   const MANO_CFG = {
-    TIME_MS: 30000,
+
     REWARD: 200,
     CLOSE_DELAY_MS: 1400
   };
@@ -1137,7 +1052,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
     active: false,
     phase: 'banner',
     gauges: [],
-    deadline: 0,
+
     rafId: 0,
     closeTimer: 0
   };
@@ -1189,7 +1104,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
 
     updateManoCardsUI();
     drawAllManoCanvases(performance.now());
-    updateManoTimerUI(MANO_CFG.TIME_MS);
+
     if (el('manometerBanner')) el('manometerBanner').classList.remove('hidden');
     if (el('manometerScreen')) el('manometerScreen').classList.remove('hidden');
   }
@@ -1198,7 +1113,6 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
     if (!manoGame.active) return;
     if (el('manometerBanner')) el('manometerBanner').classList.add('hidden');
     manoGame.phase = 'playing';
-    manoGame.deadline = performance.now() + MANO_CFG.TIME_MS;
     manoGame.rafId = requestAnimationFrame(tickManometer);
   }
 
@@ -1224,9 +1138,8 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
       if (g.valve !== 'work') return;
       if (g.faulty && !g.replaced){
         try { sfx.bad(); } catch(e){}
-        manoGame.deadline -= 2500;
         const b = el('manoBadge' + idx);
-        if (b){ b.textContent = 'Стрелка зашкаливает (−2.5 с)! Замените!'; b.className = 'mano-badge bad'; }
+        if (b){ b.textContent = 'Стрелка зашкаливает! Замените прибор!'; b.className = 'mano-badge bad'; }
         return;
       }
       g.done = true;
@@ -1235,9 +1148,8 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
       if (g.valve !== 'work') return;
       if (!g.faulty || g.replaced){
         try { sfx.bad(); } catch(e){}
-        manoGame.deadline -= 2000;
         const b = el('manoBadge' + idx);
-        if (b){ b.textContent = 'Прибор исправен (−2 с)! Нажмите Принять!'; b.className = 'mano-badge bad'; }
+        if (b){ b.textContent = 'Прибор исправен! Нажмите Принять!'; b.className = 'mano-badge bad'; }
         return;
       }
       g.replaced = true;
@@ -1295,21 +1207,9 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
     });
   }
 
-  function updateManoTimerUI(msLeft){
-    const bar = el('manoTimerBar'), txt = el('manoTimerText');
-    if (!bar || !txt) return;
-    txt.textContent = (Math.max(0, msLeft) / 1000).toFixed(1) + ' с';
-    const pct = clamp((msLeft / MANO_CFG.TIME_MS) * 100, 0, 100);
-    bar.style.width = pct + '%';
-    const st = pct <= 30 ? ' low' : (pct <= 55 ? ' warn' : '');
-    bar.className = 'pipe-timer-fill' + st;
-    txt.className = 'pipe-pill timer' + (pct <= 30 ? ' low' : '');
-  }
-
   function tickManometer(now){
     if (!manoGame.active || manoGame.phase !== 'playing') return;
-    const left = manoGame.deadline - now;
-    updateManoTimerUI(left);
+
     manoGame.gauges.forEach((g, idx) => {
       let target = g.faulty && !g.replaced ? 1.15 : 0.12;
       if (g.valve === 'purge') target = 0.02 + Math.sin(now * 0.03 + idx) * 0.03;
@@ -1317,7 +1217,6 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
       g.val += (target - g.val) * 0.16;
     });
     drawAllManoCanvases(now);
-    if (left <= 0){ finishManometer(false); return; }
     manoGame.rafId = requestAnimationFrame(tickManometer);
   }
 
@@ -1391,7 +1290,7 @@ window.registerStationRenderer = window.registerStationRenderer || function(spec
       if (el('manometerBannerText')) el('manometerBannerText').textContent = 'Воздух стравлен, неисправный прибор заменён. Награда: +' + MANO_CFG.REWARD + ' очков, +20 света.';
     } else {
       sfx.bad(); flash = 0.3; flashColor = '255,100,100';
-      if (el('manometerBannerTitle')) el('manometerBannerTitle').textContent = 'Время поверки истекло';
+      if (el('manometerBannerTitle')) el('manometerBannerTitle').textContent = 'Поверка не завершена';
       if (el('manometerBannerText')) el('manometerBannerText').textContent = 'Не все манометры прошли поверку. Можно повторить у стенда.';
     }
     const btn = el('manoStartBtn');

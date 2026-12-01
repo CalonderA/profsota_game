@@ -381,7 +381,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         hard: true
       },
       {
-        x: 4, y: 10, type: 3,
+        x: 4, y: 12, type: 3,
         title: 'Датчики и измерительные системы',
         icon: '🛜',
         actionType: 'minigame',
@@ -389,7 +389,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         hard: false
       },
       {
-        x: 18, y: 10, type: 4,
+        x: 18, y: 12, type: 4,
         title: 'Электрические схемы и щитное оборудование',
         icon: '⚡',
         actionType: 'minigame',
@@ -497,8 +497,14 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     player.walkAmount = 0;
 
     // Выходная точка к СОТА
-    exitCell = currentSpec === 'ts' ? { x: 11, y: 13 }
-      : currentSpec === 'kip' ? { x: 20, y: 7 } : { x: 21, y: 6 };
+    exitCell = { ...({
+      kip: { x: 11, y: 9 },
+      ts: { x: 11, y: 13 },
+      p: { x: 12, y: 9 },
+      ksk: { x: 15, y: 8 },
+      e: { x: 19, y: 6 },
+      reu: { x: 8, y: 9 }
+    }[currentSpec] || { x: 21, y: 6 }) };
 
     // 5 специализированных рабочих мест (в точности по референсам)
     let defs = getStationDefs();
@@ -1512,34 +1518,6 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         ctx.moveTo(px + 6, py + i); ctx.lineTo(px + TILE - 6, py + i);
       }
       ctx.stroke();
-    }
-  }
-
-  function drawHazardZones(){
-    if (currentSpec === 'p' || currentSpec === 'ksk' || currentSpec === 'e' || currentSpec === 'reu' || currentSpec === 'kip' || currentSpec === 'ts') return;
-    // Разметка зон безопасности: жёлто-чёрная полоса вокруг каждого станка и чертежного стола
-    for (const c of crystals){
-      const cx = c.x * TILE, cy = c.y * TILE;
-      const x0 = cx - 22, y0 = cy - 14, w = TILE + 44, h = TILE + 28;
-
-      ctx.save();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#f59e0b';
-      ctx.strokeRect(x0, y0, w, h);
-
-      ctx.strokeStyle = '#141414';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([5, 5]);
-      ctx.strokeRect(x0, y0, w, h);
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = '#f59e0b';
-      const sz = 4;
-      ctx.fillRect(x0 - 1, y0 - 1, sz, sz);
-      ctx.fillRect(x0 + w - 3, y0 - 1, sz, sz);
-      ctx.fillRect(x0 - 1, y0 + h - 3, sz, sz);
-      ctx.fillRect(x0 + w - 3, y0 + h - 3, sz, sz);
-      ctx.restore();
     }
   }
 
@@ -2656,13 +2634,13 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     ctx.translate(px, currentSpec === 'ts' && window.projectTsY ? window.projectTsY(py) : py);
 
     // 1. Мягкая тень под основанием станции (шире, под 2.5D-верстак)
-    if (currentSpec !== 'ts') {
+    if (currentSpec !== 'ts' && currentSpec !== 'e') {
       ctx.fillStyle = 'rgba(7,11,22,0.55)';
       ctx.beginPath(); ctx.ellipse(0, 17, 56, 12, 0, 0, Math.PI * 2); ctx.fill();
     }
 
     // 2. Свечение активной зоны под станцией
-    if (!done && currentSpec !== 'ts'){
+    if (!done && currentSpec !== 'ts' && currentSpec !== 'e'){
       const glowColor = hard ? '192, 132, 252' : (currentSpec === 'ts' ? '245, 158, 11' : '56, 189, 248');
       const g = ctx.createRadialGradient(0, 4, 6, 0, 4, 62);
       g.addColorStop(0, 'rgba(' + glowColor + ',' + (0.28 * pulse) + ')');
@@ -2680,10 +2658,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       drawKIPStationInternal(stType, done, hard, now, c.seed);
     }
 
-    // 4. ПУЛЬСИРУЮЩИЙ ЗНАЧОК СВЕРХУ: [ ! ] ЕСЛИ НЕ ВЫПОЛНЕНО, [ ✓ ] ЕСЛИ СДАНО
-    const badgeTop = currentSpec === 'ts'
-      ? -43
-      : currentSpec === 'kip' ? (stType === 0 ? -108 : -94) : -54;
+    // Маркер задания располагается на оборудовании, а не над ним.
+    const badgeTop = ({ kip: -24, ts: -32, e: -32, reu: -40 })[currentSpec] ?? -54;
     const badgeY = badgeTop + Math.sin(now * 0.004 + c.seed) * 2.5;
     ctx.save();
     if (!done){
@@ -2691,7 +2667,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       const bg = ctx.createRadialGradient(0, badgeY, 2, 0, badgeY, 18);
       bg.addColorStop(0, hard ? 'rgba(192, 132, 252, 0.55)' : 'rgba(245, 158, 11, 0.55)');
       bg.addColorStop(1, 'rgba(0,0,0,0)');
-      if (currentSpec !== 'ts') {
+      if (currentSpec !== 'ts' && currentSpec !== 'e') {
         ctx.fillStyle = bg;
         ctx.beginPath(); ctx.arc(0, badgeY, 18, 0, Math.PI * 2); ctx.fill();
       }
@@ -2722,8 +2698,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     // Shared KSK-style nameplate for every laboratory.
     const titleText = c.title || ('Станция ' + (stType + 1));
     ctx.save();
-    ctx.font = currentSpec === 'kip' ? 'bold 10px "Trebuchet MS", sans-serif' : 'bold 10px monospace';
-    const plateW = currentSpec === 'ts' ? 170 : currentSpec === 'kip' ? 190 : Math.max(170, Math.min(250, ctx.measureText(titleText).width + 20));
+    ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
+    const plateW = 210;
     const lines = [];
     let line = '';
     for (const word of titleText.split(/\s+/)) {
@@ -2734,15 +2710,17 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       } else line = next;
     }
     if (line) lines.push(line);
-    const plateY = currentSpec === 'kip' ? 44 : currentSpec === 'ts' ? 26 : 32, plateH = 21 + Math.max(0, lines.length - 1) * 13;
-    ctx.fillStyle = '#0b1b2be8';
+    const lineHeight = 16;
+    const plateY = currentSpec === 'reu' ? 48 : currentSpec === 'kip' ? 44 : currentSpec === 'ts' ? 40 : 32;
+    const plateH = 24 + Math.max(0, lines.length - 1) * lineHeight;
+    ctx.fillStyle = currentSpec === 'e' ? '#192b23' : '#101c26';
     ctx.fillRect(-plateW / 2, plateY, plateW, plateH);
     ctx.fillStyle = done ? '#58c7aa' : '#c2a458';
     ctx.fillRect(-plateW / 2, plateY, plateW, 1);
-    ctx.fillStyle = done ? '#81e4c7' : '#e3dfcc';
+    ctx.fillStyle = done ? '#81e4c7' : '#f2f4e9';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    lines.forEach((text, index) => ctx.fillText(text, 0, plateY + 14 + index * 13, plateW - 16));
+    lines.forEach((text, index) => ctx.fillText(text, 0, plateY + 17 + index * lineHeight, plateW - 16));
     ctx.restore();
 
     ctx.restore();
@@ -2792,7 +2770,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         },
         suit: '#0284c7', suit2: '#0369a1', suitDark: '#075985',
         helmet: '#facc15', helmetDark: '#ca8a04', skin: '#fcd34d', accent: '#38bdf8',
-        headgear: 'helmet', outfit: 'workwear', prop: 'multimeter'
+        headgear: 'hair', outfit: 'workwear', prop: 'multimeter'
       },
       {
         id: 'kip_metrolog', name: 'Программист АСУ ТП',
@@ -2816,7 +2794,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         },
         suit: '#1e293b', suit2: '#0f172a', suitDark: '#020617',
         helmet: '#38bdf8', helmetDark: '#0284c7', skin: '#fcd34d', accent: '#f59e0b',
-        headgear: 'helmet', glasses: true, outfit: 'vest', prop: 'laptop'
+        headgear: 'hair', glasses: true, outfit: 'vest', prop: 'laptop'
       }
     ],
     ts: [
@@ -2830,7 +2808,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         },
         suit: '#c2410c', suit2: '#9a3412', suitDark: '#7c2d12',
         helmet: '#ea580c', helmetDark: '#c2410c', skin: '#fcd34d', accent: '#fb923c',
-        headgear: 'helmet', outfit: 'workwear', prop: 'tablet'
+        headgear: 'hair', outfit: 'workwear', prop: 'tablet'
       },
       {
         id: 'ts_engineer', name: 'Инженер-проектировщик',
@@ -2842,7 +2820,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         },
         suit: '#0284c7', suit2: '#0369a1', suitDark: '#075985',
         helmet: '#f8fafc', helmetDark: '#cbd5e1', skin: '#fcd34d', accent: '#ea580c',
-        headgear: 'helmet', outfit: 'workwear', prop: 'tablet'
+        headgear: 'hair', outfit: 'workwear', prop: 'tablet'
       },
       {
         id: 'ts_boiler', name: 'Оператор котельной',
@@ -2854,7 +2832,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         },
         suit: '#334155', suit2: '#1e293b', suitDark: '#0f172a',
         helmet: '#dc2626', helmetDark: '#991b1b', skin: '#fcd34d', accent: '#f59e0b',
-        headgear: 'helmet', outfit: 'workwear', prop: 'tablet'
+        headgear: 'hair', outfit: 'workwear', prop: 'tablet'
       }
     ],
     p: [
@@ -3019,10 +2997,24 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   function skImageReady(sk){ return null; }
 
   const SPECIALIST_APPEARANCES = {
-    kip_metrolog: { cloth: '#167c83', dark: '#10444e', light: '#58e0ce' },
-    ts_engineer: { cloth: '#526e91', dark: '#293d5d', light: '#a8c6df' },
-    e_relay: { cloth: '#a35436', dark: '#553328', light: '#f1b969' },
-    reu_mounter: { cloth: '#c2b7eb', dark: '#66558c', light: '#eee8ff' }
+    kip_tech: { cloth: '#246aa1', dark: '#163d60', light: '#91d6f1', hair: '#87939f', style: 'part', glasses: true },
+    kip_metrolog: { cloth: '#167c83', dark: '#10444e', light: '#58e0ce', hair: '#292434', style: 'fringe', glasses: true, headset: true },
+    kip_asu: { cloth: '#b67b30', dark: '#65451f', light: '#ffe0a0', hair: '#81432b', style: 'curls', beard: true },
+    ts_master: { cloth: '#397460', dark: '#1d4437', light: '#a6d4ad', hair: '#553b2b', style: 'crop', beard: true },
+    ts_engineer: { cloth: '#526e91', dark: '#293d5d', light: '#a8c6df', hair: '#c29355', style: 'sweep', glasses: true },
+    ts_boiler: { cloth: '#863f46', dark: '#4c252e', light: '#e5a89a', hair: '#34313b', style: 'cap' },
+    e_electrician: { cloth: '#b88732', dark: '#624c26', light: '#ffe4a3', hair: '#382a24', style: 'spikes' },
+    e_relay: { cloth: '#a35436', dark: '#553328', light: '#f1b969', hair: '#754631', style: 'part', glasses: true },
+    e_chief: { cloth: '#515d79', dark: '#2b3249', light: '#c2ccdf', hair: '#b8bec8', style: 'sweep', beard: true },
+    reu_mounter: { cloth: '#c2b7eb', dark: '#66558c', light: '#eee8ff', hair: '#68412f', style: 'bun', glasses: true },
+    reu_tuner: { cloth: '#277d91', dark: '#174452', light: '#8ae3de', hair: '#242e3a', style: 'cap', glasses: true },
+    reu_engineer: { cloth: '#e1d5b9', dark: '#81775e', light: '#fff5dd', hair: '#657283', style: 'curls', glasses: true },
+    p_front: { cloth: '#6337dc', dark: '#3d248c', light: '#b494ff', hair: '#34233e', style: 'fringe', headset: true },
+    p_back: { cloth: '#a65b38', dark: '#593326', light: '#edb880', hair: '#684b35', style: 'beanie' },
+    p_devops: { cloth: '#17845c', dark: '#105c43', light: '#87deba', hair: '#293340', style: 'spikes', glasses: true },
+    ksk_builder: { cloth: '#345ca0', dark: '#20365c', light: '#9fbeef', hair: '#ac6635', style: 'crop' },
+    ksk_sysadmin: { cloth: '#344c72', dark: '#1b2944', light: '#91b5e3', hair: '#a6afbd', style: 'crop', glasses: true },
+    ksk_net: { cloth: '#327eab', dark: '#204459', light: '#9ae0f5', hair: '#4d3025', style: 'sweep', headset: true }
   };
 
   function drawITPixelBody(g, sk, now, wave, gait){
@@ -3086,6 +3078,17 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       pixel(-3, -8, 1, 5, '#dbcaff'); pixel(2, -8, 1, 5, '#dbcaff');
       pixel(-5, 0, 10, 3, dark); pixel(-4, 0, 8, 1, '#7f4bee');
       pixel(4, -4, 2, 2, '#b48aff');
+    } else if (admin) {
+      // Collared shirt, lanyard and access badge.
+      pixel(-5, -10, 4, 3, '#d9e6f4'); pixel(1, -10, 4, 3, '#d9e6f4');
+      pixel(-1, -7, 2, 11, '#18253a'); pixel(0, -6, 1, 10, light);
+      pixel(-6, -6, 1, 7, '#63bbd0'); pixel(-5, 0, 5, 5, '#d9e6f4');
+      pixel(-4, 1, 2, 2, '#4f7d9e'); pixel(4, -4, 3, 3, dark);
+    } else if (sk.id === 'p_back') {
+      // Warm hoodie with drawstrings and a wide kangaroo pocket.
+      pixel(-7, -10, 4, 4, dark); pixel(3, -10, 4, 4, dark);
+      pixel(-4, -7, 1, 5, '#f5d6ab'); pixel(3, -7, 1, 5, '#f5d6ab');
+      pixel(-6, 0, 12, 4, dark); pixel(-5, 0, 10, 1, light);
     } else if (devops) {
       pixel(-2, -8, 4, 13, '#51b68b'); pixel(0, -8, 1, 13, '#a4c8a0');
       pixel(-7, -4, 4, 4, dark); pixel(4, -4, 3, 4, dark);
@@ -3154,9 +3157,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     pixel(-4, -20, 2, 3, ink); pixel(3, -20, 2, 3, ink);
     pixel(-4, -20, 1, 1, '#ffffff'); pixel(3, -20, 1, 1, '#ffffff');
     pixel(0, -18, 1, 2, shade); pixel(-2, -14, 4, 1, '#9e5e43');
-    pixel(-6, -26, 12, 4, '#171c28'); pixel(-7, -24, 3, 5, '#171c28');
-    pixel(-3, -23, 4, 2, '#171c28'); pixel(5, -24, 2, 4, '#171c28');
-    if (front || sk.id === 'p_back' || admin || builder || network || instrument || automation || calibrator || thermal || reuAssembler) {
+    if (specialist?.glasses) {
       pixel(-6, -21, 6, 1, ink); pixel(1, -21, 6, 1, ink);
       pixel(-6, -21, 1, 5, ink); pixel(-1, -21, 1, 5, ink);
       pixel(1, -21, 1, 5, ink); pixel(6, -21, 1, 5, ink);
@@ -3164,54 +3165,50 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       pixel(0, -20, 1, 1, ink); pixel(-4, -20, 2, 1, '#d7f3ff');
       pixel(3, -20, 2, 1, '#d7f3ff');
     }
-    if (front) {
-      pixel(-6, -29, 12, 2, '#8652ee'); pixel(-9, -27, 4, 2, '#8652ee');
-      pixel(5, -27, 4, 2, '#8652ee'); pixel(-11, -25, 3, 7, '#6337b9');
-      pixel(8, -25, 3, 7, '#6337b9'); pixel(-12, -21, 4, 6, '#29244d');
-      pixel(8, -21, 4, 6, '#29244d'); pixel(-11, -21, 2, 5, '#a17aff');
-      pixel(9, -21, 2, 5, '#a17aff'); pixel(8, -15, 2, 3, '#8058d0');
-      pixel(4, -13, 5, 1, '#344563'); pixel(3, -14, 2, 2, '#59d7ef');
-    } else if (plcProgrammer) {
-      pixel(-6, -28, 11, 3, '#2b2935'); pixel(-8, -25, 15, 2, '#3f3848');
-      pixel(-10, -23, 3, 7, '#263842'); pixel(8, -23, 3, 7, '#263842');
-      pixel(-10, -22, 1, 5, '#5ee0ce'); pixel(9, -22, 1, 5, '#5ee0ce');
-      pixel(6, -14, 4, 1, '#6cdad1');
-    } else if (electricAdjuster) {
-      pixel(-5, -29, 10, 2, '#b7c3ca'); pixel(-8, -27, 16, 6, '#7c909f');
-      pixel(-10, -21, 21, 2, '#d9e1e6'); pixel(-7, -22, 14, 2, '#ed9a44');
-      pixel(-7, -19, 14, 3, '#77bdd14d');
-    } else if (reuDeveloper) {
-      pixel(-5, -28, 10, 3, '#68412f'); pixel(-8, -25, 14, 3, '#4a302c');
-      pixel(-7, -23, 2, 3, '#4a302c'); pixel(5, -23, 2, 3, '#4a302c');
-      pixel(-7, -24, 14, 1, '#c9d8e4'); pixel(2, -25, 5, 4, '#6fc7db');
-      pixel(3, -24, 3, 2, '#dcf6ff');
-    } else if (instrument) {
-      pixel(-5, -29, 10, 2, '#ffffff'); pixel(-8, -27, 16, 6, '#dce5eb');
-      pixel(-9, -24, 18, 4, '#dce5eb'); pixel(-11, -21, 23, 2, '#f9fcff');
-      pixel(-3, -28, 2, 6, '#ffffff'); pixel(5, -26, 2, 4, '#9bafbe');
-      pixel(-9, -19, 19, 1, '#758c9f');
-    } else if (boiler || reuAssembler) {
-      pixel(-5, -28, 10, 2, '#3976ed'); pixel(-8, -26, 16, 6, '#244eaa');
-      pixel(-9, -23, 18, 4, '#22438b'); pixel(-2, -21, 14, 2, '#528bed');
-      pixel(0, -25, 4, 2, '#c5e9ff');
-    } else if (devops || builder || calibrator || thermal || reuTester) {
-      pixel(-5, -29, 10, 2, '#ffbb39'); pixel(-8, -27, 16, 6, '#f5a321');
-      pixel(-9, -24, 18, 4, '#f5a321'); pixel(-11, -21, 23, 2, '#ffc657');
-      pixel(-3, -28, 2, 6, '#ffcf67'); pixel(5, -26, 2, 4, '#d98a12');
-      pixel(-9, -19, 19, 1, '#bd7515');
-    } else if (network) {
-      pixel(-5, -28, 10, 2, '#3976ed'); pixel(-8, -26, 16, 6, '#244eaa');
-      pixel(-9, -23, 18, 4, '#22438b'); pixel(-2, -21, 14, 2, '#528bed');
-      pixel(0, -25, 4, 2, '#c5e9ff'); pixel(-7, -26, 2, 4, '#315fc6');
-    } else if (admin || automation) {
-      pixel(-5, -29, 9, 2, '#35485a'); pixel(-8, -27, 15, 4, '#25374a');
-      pixel(-9, -24, 3, 4, '#1b2d40'); pixel(5, -25, 4, 5, '#1b2d40');
-      pixel(-5, -26, 3, 2, '#4a6074'); pixel(1, -25, 5, 2, '#35485a');
+    // Each specialist has a distinct hairstyle and personal accessories.
+    const hair = specialist?.hair || '#334155';
+    const style = specialist?.style || 'crop';
+    pixel(-7, -26, 14, 3, hair);
+    pixel(-7, -23, 2, 4, hair); pixel(5, -23, 2, 3, hair);
+    if (style === 'part') {
+      pixel(-5, -29, 10, 3, hair); pixel(-8, -27, 16, 2, hair);
+      pixel(1, -28, 1, 4, light); pixel(-5, -24, 5, 2, hair);
+    } else if (style === 'fringe') {
+      pixel(-6, -29, 11, 3, hair); pixel(-8, -27, 15, 3, hair);
+      pixel(-5, -24, 6, 3, hair); pixel(-3, -21, 3, 1, hair);
+    } else if (style === 'curls') {
+      for (const [x, y] of [[-8,-27],[-4,-30],[1,-29],[5,-27],[-9,-23],[6,-23]]) {
+        pixel(x, y, 4, 4, hair); pixel(x, y, 2, 1, light);
+      }
+    } else if (style === 'sweep') {
+      pixel(-7, -28, 14, 3, hair); pixel(-3, -30, 8, 2, hair);
+      pixel(3, -26, 5, 4, hair); pixel(5, -22, 3, 5, hair);
+      pixel(-5, -27, 7, 1, light);
+    } else if (style === 'spikes') {
+      pixel(-7, -28, 14, 3, hair);
+      pixel(-6, -31, 3, 4, hair); pixel(-1, -32, 3, 5, hair); pixel(4, -30, 3, 4, hair);
+    } else if (style === 'bun') {
+      pixel(-6, -28, 13, 3, hair); pixel(-3, -33, 6, 6, hair);
+      pixel(-2, -29, 4, 2, light); pixel(-8, -25, 3, 8, hair);
+    } else if (style === 'cap') {
+      pixel(-6, -29, 12, 3, dark); pixel(-8, -27, 16, 4, cloth);
+      pixel(0, -23, 12, 2, light); pixel(-2, -27, 3, 2, light);
+    } else if (style === 'beanie') {
+      pixel(-5, -30, 10, 2, cloth); pixel(-8, -28, 16, 5, cloth);
+      pixel(-9, -24, 18, 3, dark);
+      for (let x = -6; x <= 6; x += 3) pixel(x, -28, 1, 4, light);
     } else {
-      pixel(-5, -29, 10, 2, '#29ba91'); pixel(-8, -27, 16, 7, '#18a985');
-      pixel(-9, -23, 18, 4, '#087e6d'); pixel(-8, -23, 16, 2, '#2ed1a7');
-      for (let x = -5; x <= 5; x += 3) pixel(x, -27, 1, 4, '#44d6ad');
-      pixel(4, -22, 3, 2, '#beeee0');
+      pixel(-6, -27, 12, 2, hair); pixel(-5, -26, 10, 1, light);
+    }
+    if (specialist?.beard) {
+      pixel(-5, -14, 10, 2, hair); pixel(-3, -12, 6, 2, hair);
+      pixel(-2, -14, 4, 1, '#9e5e43');
+    }
+    if (specialist?.headset) {
+      pixel(-7, -30, 14, 2, light); pixel(-10, -27, 3, 10, dark);
+      pixel(7, -27, 3, 10, dark); pixel(-11, -23, 4, 6, cloth);
+      pixel(7, -23, 4, 6, cloth); pixel(8, -17, 2, 3, light);
+      pixel(4, -14, 5, 1, dark); pixel(3, -15, 2, 2, light);
     }
 
     // The arm and equipment remain fixed while walking.
@@ -3338,7 +3335,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     const step = Math.sin(phase) * amount;
     const bob = gait ? 0 : Math.sin(now * .003) * .5;
     const outfit = sk.id === 'p_devops' ? 'vest' : (sk.outfit || 'workwear');
-    const headgear = sk.headgear || 'helmet';
+    const headgear = sk.headgear || 'hair';
     const prop = sk.id === 'p_devops' ? 'server' : (sk.id === 'p_back' ? 'laptop' : (sk.prop || 'tablet'));
 
     g.save();
@@ -3946,8 +3943,6 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       }
     }
 
-    // 2. Жёлто-чёрная разметка зон безопасности вокруг каждого станка
-    drawHazardZones();
 
     // 3. Задняя стена цеха (y = 0..114) с фирменной настенной балкой, вывеской СОТА, вентиляцией и статусом
     drawBackWall(now);

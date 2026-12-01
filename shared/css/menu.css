@@ -251,10 +251,12 @@
     .spec-node.grey .node-title { fill: #f1f5f9; }
 
     .node-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       font-family: inherit;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.2px;
+      text-anchor: middle;
+      dominant-baseline: middle;
     }
     .node-code {
       font-size: 8px;
@@ -648,11 +650,11 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 @media (max-width: 760px) {
   body { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
   .main-wrap { gap: 18px; min-width: 0; }
+  .mobile-spec-list { order: 1; }
   .header h1 { font-size: clamp(23px, 6vw, 32px); }
   .header .sub { font-size: 13px; line-height: 1.6; }
   .academy-badge { max-width: 100%; font-size: 9px; letter-spacing: .08em; }
-  .schematic-viewport { margin: 0; max-width: 230px; aspect-ratio: 235 / 232; }
-  .schematic-svg .spec-node, .schematic-svg .leader-line, .schematic-svg .leader-dot { display: none; }
+  .schematic-viewport { margin: 0; max-width: 100%; aspect-ratio: 575 / 460; }
   .mobile-spec-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; width: 100%; }
   .mobile-spec-list button { --card-accent: #38bdf8; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 16px 14px; color: #dae8f5; background: linear-gradient(145deg, #1d2733, #131b25); border: 1px solid #34404e; border-radius: 16px; text-align: left; font: inherit; touch-action: manipulation; }
   .mobile-spec-list button:is([data-spec="e"], [data-spec="reu"]) { --card-accent: #f87171; }
