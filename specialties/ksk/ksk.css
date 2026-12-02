@@ -7,6 +7,10 @@
 body .pc-service>.pc-help-card{display:flex;align-items:center;gap:20px;box-sizing:border-box;margin:10px 24px 0;padding:12px 20px 12px 12px;border:1px solid #8b74ad38;border-radius:16px;background:linear-gradient(110deg,#30283fdd,#20212deb 65%);box-shadow:inset 0 1px #ffffff08,0 8px 24px #0002}
 .pc-help-art{display:block;width:132px;height:auto;flex:0 0 132px}
 .pc-help-copy{min-width:0}
+body .pc-service>.pc-help-card.workshop-sota-task{width:auto;grid-column:auto;flex:none}
+.pc-service .pc-help-card .workshop-sota-avatar{flex:0 0 64px;width:64px;height:74px;padding:0;border:0;background:transparent}
+.pc-service .pc-help-card>span{font-size:22px;letter-spacing:3px}
+@media(max-width:760px){.pc-service .pc-help-card .workshop-sota-avatar{flex-basis:48px;width:48px;height:56px}}
 .pc-help-label{display:block;margin-bottom:5px;font-size:10px;line-height:1.3;font-weight:600;letter-spacing:1.6px;color:#b69dce}
 body .pc-help-card .pc-help-title{margin:0;color:#f0e9f8;font-size:18px;font-weight:650;line-height:1.3}
 body .pc-help-card .pc-help-text{margin:5px 0 0;color:#c4bdcf;font-size:14px;line-height:1.5;max-width:900px}

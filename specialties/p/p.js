@@ -5,6 +5,143 @@ const P_STATIONS = [
   {x:8,y:12,type:3}
 ];
 const P_NAMES = ['DEV-01 · Приложения','NET-02 · Сети','SRV-03 · Сервер','GAME-04 · Игры'];
+let pStoryActive = false;
+let pStoryGuide;
+let pStoryMessage = '';
+const P_STORY_ORDER = [2, 0, 1, 3];
+const P_STORY_TITLES = ['ПЕРВАЯ СТАНЦИЯ · СЕРВЕР', 'ВТОРАЯ СТАНЦИЯ · ПРИЛОЖЕНИЕ', 'ТРЕТЬЯ СТАНЦИЯ · СЕТЬ', 'ЧЕТВЁРТАЯ СТАНЦИЯ · ИГРА'];
+const P_STORY_SUCCESS = [
+  'Ура! Сервер снова работает! Теперь отправляйся к DEV-01: создадим окно приложения «Калькулятор».',
+  'Здорово! Окно приложения готово — у тебя получилось! Идём к NET-02: подключим три компьютера к интернету через роутер.',
+  'Отлично! Все компьютеры в сети! Остался GAME-04: поможем герою игры двигаться вправо по нажатию D.',
+  'Ура-а! Герой движется, игра работает! Все четыре станции пройдены. Я так рада нашим успехам! Подходи ко мне у выхода — завершим практику.'
+];
+let pStoryStep = 0;
+let pStoryJoyTimer;
+
+function setPStoryEmotion(emotion){
+  clearTimeout(pStoryJoyTimer);
+  pStoryGuide.dataset.emotion = emotion;
+  const face = pStoryGuide.querySelector('.p-sota-face');
+  face.dataset.emotion = emotion;
+  face.setAttribute('aria-label', P_SOTA_EMOTIONS[emotion]);
+  const avatar = pStoryGuide.querySelector('.p-story-avatar');
+  avatar.classList.remove('is-celebrating');
+  if (emotion === 'happy') {
+    void avatar.offsetWidth;
+    avatar.classList.add('is-celebrating');
+    pStoryJoyTimer = setTimeout(() => avatar.classList.remove('is-celebrating'), 2400);
+  }
+}
+const P_SOTA_EMOTIONS = { neutral: 'Сота спокойна', happy: 'Сота радуется', sad: 'Сота грустит', thinking: 'Сота задумалась', hint: 'Сота подсказывает' };
+
+function createPSotaFace(emotion){
+  const face = document.createElement('span');
+  face.className = 'p-sota-face';
+  face.dataset.emotion = emotion;
+  face.setAttribute('role', 'img');
+  face.setAttribute('aria-label', P_SOTA_EMOTIONS[emotion]);
+  return face;
+}
+
+window.beginPStoryStation = () => {
+  if (!pStoryGuide) return;
+  setPStoryEmotion('thinking');
+  const overlay = document.querySelector('.p-algorithm-overlay');
+  const header = overlay?.querySelector('header');
+  if (!header) return;
+  const face = createPSotaFace('thinking');
+  const task = header.querySelector('p');
+  if (!task) return;
+  const brief = document.createElement('aside');
+  brief.className = 'p-station-brief';
+  brief.setAttribute('aria-label', 'Задание от Соты');
+  brief.innerHTML = `<button type="button" class="p-station-brief-avatar" aria-controls="pStationTask" aria-expanded="true" aria-label="Свернуть задание Соты"></button>
+    <div class="p-station-brief-speech"><strong>СОТА · ТВОЁ ЗАДАНИЕ</strong><span class="p-station-brief-dots" hidden>...</span></div>`;
+  const avatar = brief.querySelector('button');
+  avatar.append(face);
+  task.id = 'pStationTask';
+  task.setAttribute('aria-live', 'polite');
+  task.setAttribute('aria-atomic', 'true');
+  brief.querySelector('.p-station-brief-speech').append(task);
+  header.after(brief);
+  avatar.addEventListener('click', () => {
+    const collapsed = brief.classList.toggle('is-collapsed');
+    task.hidden = collapsed;
+    brief.querySelector('strong').hidden = collapsed;
+    brief.querySelector('.p-station-brief-dots').hidden = !collapsed;
+    avatar.setAttribute('aria-expanded', String(!collapsed));
+    avatar.setAttribute('aria-label', collapsed ? 'Показать задание Соты' : 'Свернуть задание Соты');
+  });
+  const hint = overlay.querySelector('.p-app-hint');
+  if (hint) {
+    hint.querySelector('p').prepend(createPSotaFace('hint'));
+    hint.addEventListener('toggle', () => {
+      const emotion = hint.open ? 'hint' : 'thinking';
+      face.dataset.emotion = emotion;
+      face.setAttribute('aria-label', P_SOTA_EMOTIONS[emotion]);
+      setPStoryEmotion(emotion);
+    });
+  }
+  const referenceHeader = overlay.querySelector('.p-linux-reference-head');
+  referenceHeader?.prepend(createPSotaFace('hint'));
+};
+
+function updatePStoryGuide(message){
+  pStoryMessage = message;
+  if (!pStoryGuide) {
+    pStoryGuide = document.createElement('aside');
+    pStoryGuide.className = 'p-story-guide';
+    pStoryGuide.setAttribute('aria-label', 'Сота — наставник');
+    pStoryGuide.innerHTML = `
+      <button class="p-story-avatar" type="button" aria-controls="pStoryDialogue" aria-expanded="true" aria-label="Свернуть подсказку наставника">
+        <span class="p-sota-face" data-emotion="neutral" role="img" aria-label="Сота спокойна"></span>
+      </button>
+      <div class="p-story-dialogue" id="pStoryDialogue">
+        <strong>СОТА <span>· НАСТАВНИК</span></strong>
+        <p class="p-story-message" role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>`;
+    document.getElementById('stage').appendChild(pStoryGuide);
+    const avatar = pStoryGuide.querySelector('.p-story-avatar');
+    avatar.addEventListener('click', () => {
+      const collapsed = pStoryGuide.classList.toggle('is-collapsed');
+      avatar.setAttribute('aria-expanded', String(!collapsed));
+      avatar.setAttribute('aria-label', collapsed ? 'Показать подсказку наставника' : 'Свернуть подсказку наставника');
+      pStoryGuide.querySelector('.p-story-message').textContent = collapsed ? '...' : pStoryMessage;
+      if (!collapsed && ['neutral', 'thinking', 'hint'].includes(pStoryGuide.dataset.emotion)) setPStoryEmotion('hint');
+    });
+  }
+  pStoryGuide.querySelector('.p-story-message').textContent = pStoryGuide.classList.contains('is-collapsed') ? '...' : pStoryMessage;
+}
+
+window.isPStoryActive = () => pStoryActive;
+window.isPStoryTarget = type => pStoryActive && type === P_STORY_ORDER[pStoryStep];
+window.isPStoryStationAvailable = type => !pStoryActive || (P_STORY_ORDER.includes(type) && P_STORY_ORDER.indexOf(type) <= pStoryStep);
+window.getPStoryTargetTitle = () => P_STORY_TITLES[pStoryStep] || '';
+window.getPStoryLockedHint = () => `Сота: сейчас идём к ${P_NAMES[P_STORY_ORDER[pStoryStep]]}.`;
+window.startPStoryRun = () => {
+  pStoryStep = 0;
+  pStoryActive = true;
+  updatePStoryGuide('Ой, что-то с серверами, нужно починить! Сначала иди к серверной SRV-03.');
+  pStoryGuide.classList.remove('is-collapsed');
+  pStoryGuide.querySelector('.p-story-avatar').setAttribute('aria-expanded', 'true');
+  pStoryGuide.querySelector('.p-story-avatar').setAttribute('aria-label', 'Свернуть подсказку наставника');
+  pStoryGuide.querySelector('.p-story-message').textContent = pStoryMessage;
+  setPStoryEmotion('neutral');
+};
+window.completePStoryStation = type => {
+  if (!window.isPStoryTarget(type)) return;
+  const message = P_STORY_SUCCESS[pStoryStep++];
+  pStoryActive = pStoryStep < P_STORY_ORDER.length;
+  updatePStoryGuide(message);
+  setPStoryEmotion('happy');
+};
+window.cancelPStoryStation = () => {
+  if (!pStoryActive) return;
+  updatePStoryGuide(`Эх, задание осталось незавершённым… Немного грустно. Давай попробуем ещё раз, когда будешь готов! Я жду тебя у ${P_NAMES[P_STORY_ORDER[pStoryStep]]}.`);
+  setPStoryEmotion('sad');
+};
+
 // Мебель занимает клетки за рабочими точками; перед каждой есть свободный проход.
 function setupPMap(m){
   const block=(x,y,w,h)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)m[j][i]=1;};
@@ -15,13 +152,6 @@ function setupPMap(m){
   block(13,2,1,2);
 }
 function cleanupClicker(){ /* В этой комнате нет мини-игры калибровки. */ }
-function startGame(){
-  completedMines=0; runOre=0; totalMines=1;
-  scheduledEvents.clear(); depth=1; score=0; fuel=100; hp=100; answerStreak=0;
-  decks.easy=[]; decks.hard=[]; shake=0; flash=0; speech=null; newLevel();
-  ['startScreen','endScreen','qScreen'].forEach(id=>el(id).classList.add('hidden'));
-  state='playing'; updateHUD(); toast('Выполните задания на четырёх станциях и подойдите к выходу.');
-}
 function pRect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
 function pText(t,x,y,size=10,c='#a8bacc',align='left'){
  ctx.save();ctx.font=`bold ${size>=8?Math.max(11,size):size}px "Trebuchet MS", sans-serif`;
@@ -182,7 +312,7 @@ function pMonitor(x,y,kind,now){
 
 function drawPStation(type,done,hard,now){
  ctx.save();ctx.translate(0,-44);
- if(type===2){pGlow(0,20,65,'#31bcf52b');pMonitor(-20,-17,5,now);pBox(-27,28,58,15,10,'#526277','#26354b');
+ if(type===2){const target=window.isPStoryTarget?.(type);pGlow(0,20,65,target?'#31bcf588':'#31bcf52b');pMonitor(-20,-17,5,now);pBox(-27,28,58,15,10,'#526277','#26354b');
   for(let row=0;row<3;row++)for(let key=0;key<9;key++)pRect(-21+key*4,32+row*3,3,2,'#8ea9c0');pRect(19,32,6,8,'#b9c7d2');
   pCable([-24,29,-30,29,-30,7,-42,7],'#427d9a');pRect(-23,48,46,2,'#6edaff');}
  else {

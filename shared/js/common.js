@@ -657,6 +657,16 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   }
 
   function openQuestion(crystal){
+    if (window.WorkshopGuide && !window.WorkshopGuide.isAvailable(crystal)) {
+      window.WorkshopGuide.remind();
+      toast(window.WorkshopGuide.lockedHint());
+      return;
+    }
+    if (currentSpec === 'p' && crystal &&
+        window.isPStoryStationAvailable && !window.isPStoryStationAvailable(crystal.stationType)){
+      toast(window.getPStoryLockedHint?.() || 'Сота ждёт у следующей станции.');
+      return;
+    }
     const assemblePC = currentSpec === 'ksk' && crystal?.stationType === 0;
     const servicePC = currentSpec === 'ksk' && crystal?.stationType === 3;
     const diagnosePC = currentSpec === 'ksk' && crystal?.stationType === 1;
@@ -679,6 +689,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
         hp = Math.min(100, hp + 3);
         if (collected >= needed) exitOpen = true;
         state = 'playing';
+        if (currentSpec === 'p') window.completePStoryStation?.(crystal.stationType);
+        window.WorkshopGuide?.success(crystal);
         sfx.good();
         updateHUD();
         toast(exitOpen ? 'Все задания выполнены! СОТА ждёт вас.' : 'Оборудование настроено · ' + collected + '/' + needed);
@@ -690,7 +702,11 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       else if (serverPC) window.openKskDisks(completeStation, cancelStationMinigame);
       else if (eMinigame) window.startEStation(crystal.stationType, completedMines, completeStation, cancelStationMinigame);
       else if (reuMinigame) window.startReuStation(crystal.stationType, completedMines, completeStation, cancelStationMinigame);
-      else window.startPStation(crystal.stationType, completedMines, completeStation, cancelStationMinigame);
+      else {
+        window.startPStation(crystal.stationType, completedMines, completeStation, cancelStationMinigame);
+        window.beginPStoryStation?.();
+      }
+      window.WorkshopGuide?.station(crystal);
       return;
     }
     if (currentSpec === 'ksk' && (!crystal || crystal.done)) return;
@@ -699,6 +715,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     activeQuestion = q;
     activeCrystal = crystal;
     state = 'question';
+    window.WorkshopGuide?.station(crystal, el('qScreen').querySelector('.qcard') || el('qScreen').firstElementChild);
     answerLock = false;
     hintUsed = false;
     lastAnswerOk = false;
@@ -853,6 +870,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       collected++;
       runOre++;
       if (activeCrystal) activeCrystal.done = true;
+      window.WorkshopGuide?.success(activeCrystal);
       sfx.good();
       flash = 0.35; flashColor = hard ? '185,150,255' : '120,220,160';
       fb.className = 'qfeedback ok';
@@ -939,6 +957,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       collected++;
       runOre++;
       if (activeCrystal) activeCrystal.done = true;
+      window.WorkshopGuide?.success(activeCrystal);
       sfx.good();
       flash = 0.35; flashColor = hard ? '185,150,255' : '120,220,160';
       fb.className = 'qfeedback ok';
@@ -1000,6 +1019,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   });
   el('qExitConfirmBtn').addEventListener('click', () => {
     if (state !== 'question' || answerLock) return;
+    window.WorkshopGuide?.cancel();
     score = Math.max(0, score - EXIT_QUESTION_PENALTY);
     updateHUD();
     el('qExitConfirm').classList.add('hidden');
@@ -1137,6 +1157,11 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
 
   function interactStation(c){
     if (!c || c.done) return;
+    if (window.WorkshopGuide && !window.WorkshopGuide.isAvailable(c)) {
+      window.WorkshopGuide.remind();
+      toast(window.WorkshopGuide.lockedHint());
+      return;
+    }
     activeCrystal = c;
     if (c.actionType === 'minigame' && c.minigameId && window.MINI_GAMES && window.MINI_GAMES[c.minigameId]){
       startFloorEvent(c.minigameId);
@@ -1172,6 +1197,8 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   }
 
   function cancelStationMinigame(){
+    window.WorkshopGuide?.cancel();
+    if (currentSpec === 'p') window.cancelPStoryStation?.();
     fuel = Math.max(0, fuel - 15);
     answerStreak = 0;
     state = 'playing';
@@ -1394,6 +1421,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     toast('Начинается ' + gName + '!');
     if (g && typeof g.start === 'function'){
       g.start();
+      window.WorkshopGuide?.station(activeCrystal);
     } else {
       console.warn('Мини-игра не найдена:', eventId);
       closeFloorEvent();
@@ -1412,6 +1440,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     if (activeCrystal && !activeCrystal.done){
       if (isSuccess){
         activeCrystal.done = true;
+        window.WorkshopGuide?.success(activeCrystal);
         collected++;
         runOre++;
         updateHUD();
@@ -1460,10 +1489,14 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       const n = el(id);
       if (n) n.classList.add('hidden');
     });
+    if (currentSpec === 'p') window.startPStoryRun?.();
+    window.WorkshopGuide?.start(currentSpec, crystals);
     state = 'playing';
     updateHUD();
     const specCfg = SPECS[currentSpec] || SPECS.kip;
-    toast('Добро пожаловать в ' + specCfg.title + '! Обслужите 5 рабочих станций.');
+    toast(currentSpec === 'p'
+      ? 'Сота ждёт тебя в IT-центре. Сначала — серверная SRV-03.'
+      : 'Добро пожаловать в ' + specCfg.title + '! Обслужите 5 рабочих станций.');
   }
 
   function openCitySelect(){
@@ -2629,6 +2662,9 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     const hard = !!c.hard && !done && currentSpec !== 'kip' && currentSpec !== 'ts';
     const pulse = 0.85 + Math.sin(now * 0.005 + c.seed) * 0.2;
     const stType = c.stationType ?? 0;
+    const pStoryActive = currentSpec === 'p' && window.isPStoryActive?.();
+    const pStoryTarget = (pStoryActive && window.isPStoryTarget?.(stType)) || window.WorkshopGuide?.isTarget(c);
+    const pStoryLocked = !done && ((pStoryActive && !window.isPStoryStationAvailable?.(stType)) || (window.WorkshopGuide && !window.WorkshopGuide.isAvailable(c)));
 
     ctx.save();
     ctx.translate(px, currentSpec === 'ts' && window.projectTsY ? window.projectTsY(py) : py);
@@ -2643,13 +2679,14 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     if (!done && currentSpec !== 'ts' && currentSpec !== 'e'){
       const glowColor = hard ? '192, 132, 252' : (currentSpec === 'ts' ? '245, 158, 11' : '56, 189, 248');
       const g = ctx.createRadialGradient(0, 4, 6, 0, 4, 62);
-      g.addColorStop(0, 'rgba(' + glowColor + ',' + (0.28 * pulse) + ')');
+      g.addColorStop(0, 'rgba(' + (pStoryTarget ? '125, 232, 255' : glowColor) + ',' + ((pStoryTarget ? 0.6 : 0.28) * pulse) + ')');
       g.addColorStop(1, 'rgba(' + glowColor + ',0)');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(0, 4, 62, 0, Math.PI * 2); ctx.fill();
     }
 
     // 3. Отрисовка специализированного оборудования (гарантированная)
+    if (pStoryLocked) ctx.globalAlpha = 0.38;
     if (window.STATION_RENDERERS && window.STATION_RENDERERS[currentSpec]){
       window.STATION_RENDERERS[currentSpec](stType, done, hard, now, c.seed);
     } else if (currentSpec === 'ts'){
@@ -2657,6 +2694,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     } else {
       drawKIPStationInternal(stType, done, hard, now, c.seed);
     }
+    ctx.globalAlpha = 1;
 
     // Маркер задания располагается на оборудовании, а не над ним.
     const badgeTop = ({ kip: -24, ts: -32, e: -32, reu: -40 })[currentSpec] ?? -54;
@@ -2675,14 +2713,14 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       // Кружок бейджа
       ctx.fillStyle = '#0f141d';
       ctx.beginPath(); ctx.arc(0, badgeY, 10, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = hard ? '#c084fc' : '#f59e0b';
+      ctx.strokeStyle = pStoryTarget ? '#7de8ff' : pStoryLocked ? '#738092' : hard ? '#c084fc' : '#f59e0b';
       ctx.lineWidth = 1.8; ctx.stroke();
 
       // Значок восклицания
       ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = hard ? '#e9d5ff' : '#fbbf24';
-      ctx.fillText('!', 0, badgeY);
+      ctx.fillStyle = pStoryTarget ? '#b9f5ff' : pStoryLocked ? '#aab4c2' : hard ? '#e9d5ff' : '#fbbf24';
+      ctx.fillText(pStoryLocked ? '×' : '!', 0, badgeY);
     } else {
       // Зеленая галочка выполненного станка
       ctx.fillStyle = '#064e3b';
@@ -2696,7 +2734,9 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     ctx.restore();
 
     // Shared KSK-style nameplate for every laboratory.
-    const titleText = c.title || ('Станция ' + (stType + 1));
+    const titleText = pStoryTarget ? (currentSpec === 'p' ? window.getPStoryTargetTitle() : 'СЕЙЧАС · ' + c.title)
+      : pStoryLocked ? 'ПОЗЖЕ · ' + (c.title || ('Станция ' + (stType + 1)))
+      : c.title || ('Станция ' + (stType + 1));
     ctx.save();
     ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
     const plateW = 210;
@@ -2713,11 +2753,11 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     const lineHeight = 16;
     const plateY = currentSpec === 'reu' ? 48 : currentSpec === 'kip' ? 44 : currentSpec === 'ts' ? 40 : 32;
     const plateH = 24 + Math.max(0, lines.length - 1) * lineHeight;
-    ctx.fillStyle = currentSpec === 'e' ? '#192b23' : '#101c26';
+    ctx.fillStyle = pStoryTarget ? '#103342' : currentSpec === 'e' ? '#192b23' : '#101c26';
     ctx.fillRect(-plateW / 2, plateY, plateW, plateH);
-    ctx.fillStyle = done ? '#58c7aa' : '#c2a458';
+    ctx.fillStyle = pStoryTarget ? '#7de8ff' : pStoryLocked ? '#687789' : done ? '#58c7aa' : '#c2a458';
     ctx.fillRect(-plateW / 2, plateY, plateW, 1);
-    ctx.fillStyle = done ? '#81e4c7' : '#f2f4e9';
+    ctx.fillStyle = pStoryTarget ? '#c7f7ff' : pStoryLocked ? '#a0a9b5' : done ? '#81e4c7' : '#f2f4e9';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     lines.forEach((text, index) => ctx.fillText(text, 0, plateY + 17 + index * lineHeight, plateW - 16));
@@ -3713,11 +3753,48 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     }
   }
 
+  function updateSkinGuide(text) {
+    const guide = el('skinSotaGuide');
+    if (!guide) return;
+    if (text) guide.dataset.message = text;
+    const collapsed = guide.classList.contains('is-collapsed');
+    el('skinSotaMessage').textContent = collapsed ? '...' : guide.dataset.message;
+    const avatar = guide.querySelector('button');
+    avatar.setAttribute('aria-expanded', String(!collapsed));
+    avatar.setAttribute('aria-label', collapsed ? 'Показать подсказку Соты' : 'Свернуть подсказку Соты');
+  }
+
+  function buildSkinGuide(anchor) {
+    let guide = el('skinSotaGuide');
+    if (!guide) {
+      guide = document.createElement('aside');
+      guide.id = 'skinSotaGuide';
+      guide.className = 'skin-sota-guide';
+      guide.setAttribute('aria-label', 'Сота — твой проводник');
+      guide.innerHTML = `
+        <button class="skin-sota-avatar" type="button" aria-controls="skinSotaDialogue" aria-expanded="true" aria-label="Свернуть подсказку Соты">
+          <img src="../../assets/sota-guide.png" width="1194" height="1317" alt="" draggable="false">
+        </button>
+        <div class="skin-sota-dialogue" id="skinSotaDialogue">
+          <strong>СОТА</strong>
+          <p id="skinSotaMessage" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>`;
+      anchor.before(guide);
+      guide.querySelector('button').addEventListener('click', () => {
+        guide.classList.toggle('is-collapsed');
+        updateSkinGuide();
+      });
+    }
+    guide.classList.remove('is-collapsed');
+    updateSkinGuide('Выбери скин — нажми на персонажа, которым хочешь играть. Затем нажми кнопку входа в практику!');
+  }
+
   function buildSkins(){
     const row = el('skinRow');
     if (!row) return;
     const title = row.previousElementSibling;
     if (title?.classList.contains('skins-title')) title.textContent = 'Выберите персонажа';
+    buildSkinGuide(title?.classList.contains('skins-title') ? title : row);
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', 'Выбор персонажа');
     const rules = el('rulesGrid');
@@ -3783,6 +3860,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       }
 
       b.addEventListener('click', () => {
+        updateSkinGuide(`Отлично! Твой персонаж — ${sk.name}. Теперь нажми «${el('startBtn').textContent.trim()}», чтобы начать!`);
         if (skinIndex === i) return;
         skinIndex = i;
         skinSelectedAt = performance.now();

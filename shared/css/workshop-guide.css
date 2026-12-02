@@ -1,0 +1,21 @@
+.workshop-sota { position: absolute; z-index: 20; top: 12px; left: 12px; display: flex; align-items: center; gap: 10px; width: min(440px, calc(100% - 24px)); pointer-events: none; }
+#stage:has(> .screen:not(.hidden)) > .workshop-sota { visibility: hidden; }
+.clicker-banner:has(.workshop-sota-task) { overflow-y: auto !important; }
+.workshop-sota-avatar { flex: 0 0 76px; width: 76px; height: 88px; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer; pointer-events: auto; }
+.workshop-sota-avatar:focus-visible { outline: 2px solid #7de8ff; outline-offset: 3px; }
+.workshop-sota-face { display: block; width: 100%; height: 100%; background: url('../../assets/sota-emotions.png') 0% 50% / 500% auto no-repeat; }
+.workshop-sota-face[data-emotion="happy"] { background-position-x: 25%; }
+.workshop-sota-face[data-emotion="sad"] { background-position-x: 50%; transform: translateY(4px) rotate(-6deg); }
+.workshop-sota-face[data-emotion="thinking"] { background-position-x: 75%; }
+.workshop-sota-face[data-emotion="hint"] { background-position-x: 100%; }
+.workshop-sota-speech { min-width: 0; padding: 10px 14px; border: 1px solid #76dcf4; border-bottom-width: 3px; border-radius: 4px 16px 4px 16px; background: #10283af5; color: #f0f8ff; pointer-events: auto; box-shadow: 0 8px 24px #0005; }
+.workshop-sota-speech strong { color: #7de8ff; font: 700 11px/1.4 system-ui, sans-serif; letter-spacing: .06em; }
+.workshop-sota .workshop-sota-speech p { margin: 5px 0 0; font: 14px/1.45 system-ui, sans-serif; color: #f0f8ff; overflow-wrap: anywhere; }
+.workshop-sota.is-collapsed strong { display: none; }
+.workshop-sota.is-collapsed .workshop-sota-speech p { margin: 0; font-size: 22px; letter-spacing: 3px; }
+.workshop-sota.is-happy .workshop-sota-avatar { animation: workshop-sota-joy .6s ease-in-out 4; }
+.workshop-sota-task { position: relative; inset: auto; width: 100%; box-sizing: border-box; margin: 10px 0 14px; grid-column: 1 / -1; }
+.workshop-sota-task .workshop-sota-avatar { flex-basis: 52px; width: 52px; height: 60px; min-height: 0; padding: 0; background: transparent; border: 0; }
+@keyframes workshop-sota-joy { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px) rotate(-5deg); } 70% { transform: rotate(5deg); } }
+@media(max-width:600px) { .workshop-sota { gap: 6px; } .workshop-sota-avatar { flex-basis: 52px; width: 52px; height: 60px; } .workshop-sota-speech { padding: 8px 10px; } .workshop-sota .workshop-sota-speech p { font-size: 12px; } }
+@media(prefers-reduced-motion:reduce) { .workshop-sota.is-happy .workshop-sota-avatar { animation: none; } }

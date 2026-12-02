@@ -28,7 +28,7 @@ window.openPNetworkGame = function(done, cancel){
   <section class="p-network-game" role="dialog" aria-modal="true" aria-labelledby="pNetworkTitle">
    <header class="p-network-header">
     <span class="p-network-target" aria-hidden="true">◎</span>
-    <div><h2 id="pNetworkTitle">Постройте сеть</h2><p>Подключите три компьютера к интернету через роутер.</p></div>
+    <div><h2 id="pNetworkTitle">Постройте сеть</h2><p>Помоги мне подключить три компьютера к интернету! Перетащи роутер в узел под облаком, а компьютеры — в три нижние ячейки. Когда все три ПК будут подключены, возвращайся ко мне в лабораторию.</p></div>
     <button type="button" class="p-network-close" aria-label="Выйти из мини-игры" title="Выйти · −15 света">✕</button>
    </header>
    <div class="p-network-layout">

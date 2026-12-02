@@ -1,5 +1,53 @@
 /* Только IT-комната: длинные подсказки остаются в пределах мобильного экрана. */
 #toast { max-width: calc(100% - 24px); white-space: normal; text-align: center; box-sizing: border-box; }
+.p-story-guide { position: absolute; z-index: 20; top: 12px; left: 12px; display: flex; align-items: center; gap: 10px; width: min(440px, calc(100% - 24px)); pointer-events: none; }
+.p-story-avatar { position: relative; flex: 0 0 76px; height: 88px; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.p-story-avatar:focus-visible { outline: 2px solid #7de8ff; outline-offset: 3px; }
+.p-sota-face { display: inline-block; flex: 0 0 52px; width: 52px; height: 60px; background: url('../../assets/sota-emotions.png') 0% 50% / 500% auto no-repeat; pointer-events: none; }
+.p-sota-face[data-emotion="happy"] { background-position-x: 25%; }
+.p-sota-face[data-emotion="sad"] { background-position-x: 50%; }
+.p-sota-face[data-emotion="thinking"] { background-position-x: 75%; }
+.p-sota-face[data-emotion="hint"] { background-position-x: 100%; }
+.p-story-avatar .p-sota-face { display: block; width: 100%; height: 100%; animation: p-story-float 4s ease-in-out infinite; }
+.p-app-hint p > .p-sota-face { float: left; margin: 0 10px 4px 0; }
+.p-app-hint p { display: flow-root; }
+.p-station-brief { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0 16px; grid-column: 1 / -1; }
+.p-station-brief .p-station-brief-avatar { flex: 0 0 58px; width: 58px; height: 66px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.p-station-brief-avatar .p-sota-face { width: 100%; height: 100%; }
+.p-station-brief-avatar:focus-visible { outline: 2px solid #7de8ff; outline-offset: 3px; border-radius: 8px; }
+.p-station-brief-speech { min-width: 0; flex: 1; padding: 10px 14px; border: 1px solid #76dcf470; border-radius: 4px 16px 16px; background: #10283a; }
+.p-station-brief-speech strong { color: #7de8ff; font: 700 11px/1.4 system-ui, sans-serif; letter-spacing: .06em; }
+.p-station-brief .p-station-brief-speech p { margin: 5px 0 0; color: #edf7ff; font: 15px/1.5 system-ui, sans-serif !important; overflow-wrap: anywhere; }
+.p-station-brief [hidden] { display: none !important; }
+.p-station-brief.is-collapsed { align-items: center; }
+.p-station-brief.is-collapsed .p-station-brief-speech { flex: 0 0 auto; }
+.p-station-brief-dots { color: #edf7ff; font-size: 22px; letter-spacing: 3px; }
+@media (max-width: 600px) {
+  .p-station-brief { gap: 6px; margin: 8px 0 12px; }
+  .p-station-brief .p-station-brief-avatar { flex-basis: 44px; width: 44px; height: 51px; }
+  .p-station-brief-speech { padding: 8px 10px; }
+  .p-station-brief .p-station-brief-speech p { font-size: 13px !important; }
+}
+.p-story-dialogue { position: relative; min-width: 0; padding: 10px 14px; border: 1px solid #76dcf4; border-bottom-width: 3px; border-radius: 4px 16px 4px 16px; background: linear-gradient(125deg, #10283af2, #0d1422f5); color: #f0f8ff; box-shadow: 0 8px 24px #0007; pointer-events: auto; }
+.p-story-dialogue::before { content: ''; position: absolute; left: -7px; top: calc(50% - 6px); width: 12px; height: 12px; transform: rotate(45deg); background: #10283a; border-left: 1px solid #76dcf4; border-bottom: 1px solid #76dcf4; }
+.p-story-dialogue strong { color: #7de8ff; font-size: 12px; letter-spacing: .08em; }
+.p-story-dialogue strong span { color: #a9bdca; font-weight: 400; letter-spacing: 0; }
+.p-story-message { margin: 5px 0 0; font-size: 14px; line-height: 1.4; }
+.p-story-guide.is-collapsed .p-story-dialogue { padding: 6px 14px; }
+.p-story-guide.is-collapsed .p-story-dialogue strong { display: none; }
+.p-story-guide.is-collapsed .p-story-message { margin: 0; font-size: 20px; letter-spacing: 3px; }
+@keyframes p-story-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.p-story-guide[data-emotion="happy"] .p-story-avatar .p-sota-face { filter: drop-shadow(0 0 8px #ffd96b66); }
+.p-story-guide[data-emotion="sad"] .p-story-avatar .p-sota-face { animation: none; transform: translateY(5px) rotate(-7deg); }
+.p-story-avatar.is-celebrating { animation: p-story-joy .6s ease-in-out 4; }
+@keyframes p-story-joy { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-9px) rotate(-6deg); } 70% { transform: translateY(-3px) rotate(6deg); } }
+@media (max-width: 600px) {
+  .p-story-guide { gap: 6px; }
+  .p-story-avatar { flex-basis: 58px; height: 68px; }
+  .p-story-dialogue { padding: 8px 10px; }
+  .p-story-message { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .p-story-avatar .p-sota-face, .p-story-avatar.is-celebrating { animation: none; } }
 @media (max-width: 600px) {
   .hud .brand { padding-top: 30px; }
 }

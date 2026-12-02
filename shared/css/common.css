@@ -862,6 +862,35 @@
   color: #fbbf24 !important;
 }
 
+/* Sota accompanies character selection in every specialty. */
+#startScreen .skin-sota-guide { display: flex; align-items: center; gap: 12px; width: min(100%, 620px); margin: 12px 0; text-align: left; }
+#startScreen .skin-sota-avatar { flex: 0 0 84px; height: 94px; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+#startScreen .skin-sota-avatar:focus-visible { outline: 2px solid #7de8ff; outline-offset: 4px; }
+#startScreen .skin-sota-avatar:focus:not(:focus-visible) { outline: none; }
+#startScreen .skin-sota-avatar img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; transform-origin: 50% 65%; animation: skin-sota-flight 4.4s ease-in-out infinite; }
+#startScreen.hidden .skin-sota-avatar img { animation-play-state: paused; }
+@keyframes skin-sota-flight {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25% { transform: translate3d(3px, -5px, 0) rotate(2deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(0deg); }
+  75% { transform: translate3d(-3px, -5px, 0) rotate(-2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #startScreen .skin-sota-avatar img { animation: none; }
+}
+#startScreen .skin-sota-dialogue { position: relative; min-width: 0; padding: 12px 16px; border: 1px solid #76dcf4; border-bottom-width: 3px; border-radius: 4px 18px 4px 18px; background: linear-gradient(125deg, #10283af5, #0d1422f5); color: #f0f8ff; }
+#startScreen .skin-sota-dialogue::before { content: ''; position: absolute; width: 12px; height: 12px; left: -7px; top: calc(50% - 6px); transform: rotate(45deg); background: #10283a; border-left: 1px solid #76dcf4; border-bottom: 1px solid #76dcf4; }
+#startScreen .skin-sota-dialogue strong { color: #7de8ff; font-size: 13px; letter-spacing: .08em; }
+#startScreen .skin-sota-dialogue p { margin: 5px 0 0; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+#startScreen .skin-sota-guide.is-collapsed strong { display: none; }
+#startScreen .skin-sota-guide.is-collapsed p { margin: 0; font-size: 24px; letter-spacing: 3px; }
+@media (max-width: 540px) {
+  #startScreen .skin-sota-guide { gap: 8px; }
+  #startScreen .skin-sota-avatar { flex-basis: 60px; height: 68px; }
+  #startScreen .skin-sota-dialogue { padding: 10px 12px; }
+  #startScreen .skin-sota-dialogue p { font-size: 14px; }
+}
+
 /* Character selection: keep the whole card reachable on short screens. */
 #startScreen { align-items: flex-start; padding: 24px; scrollbar-color: var(--amber-dim) var(--panel); scrollbar-width: thin; }
 #startScreen > .card { max-width: 760px; margin-block: auto; flex-shrink: 0; padding: 24px 28px; }

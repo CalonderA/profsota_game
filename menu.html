@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>СОТА — Выбор специальности</title>
-    <link rel="stylesheet" href="shared/css/menu.css?v=20261201_mobile_specs_below_start">
+    <link rel="stylesheet" href="shared/css/menu.css?v=20261202_readable">
+    <link rel="stylesheet" href="shared/css/sota-guide.css?v=20261202_flight">
+    <script defer src="shared/js/sota-guide.js?v=20261202_readable"></script>
 </head>
 <body>
 
@@ -31,6 +33,18 @@
       <h1>Выбор специальности в СОТА</h1>
       <p class="sub">Нажмите на цветные шестиугольники эмблемы или специальности на выносках, чтобы выбрать направление и начать практику в цеху!</p>
     </header>
+
+    <aside class="sota-guide" id="sotaGuide" aria-label="Сота — твой проводник" data-stage="arriving">
+      <button class="sota-avatar" type="button" aria-label="Скрыть подсказку Соты" aria-expanded="true" aria-controls="sotaDialogue">
+        <svg class="sota-materialize" viewBox="0 0 120 120" aria-hidden="true"><path d="M32 12H88L116 60 88 108H32L4 60Z"/><path class="sota-boot-eyes" d="M43 55v10m34-10v10"/></svg>
+        <img class="sota-character" src="assets/sota-guide.png" width="1194" height="1317" alt="" fetchpriority="high">
+      </button>
+      <div class="sota-dialogue" id="sotaDialogue">
+        <div class="sota-dialogue-head"><span>СОТА <span class="sota-role">/ твой проводник</span></span></div>
+        <p id="sotaMessage" role="status" aria-live="polite" aria-atomic="true">Привет! Я — Сота. Я помогу тебе пройти профориентацию.</p>
+        <button class="sota-next" type="button">Что нужно делать?</button>
+      </div>
+    </aside>
 
     <!-- СХЕМА: ЛОГОТИП + НАЛОЖЕННЫЕ ВЫНОСНЫЕ СТРЕЛКИ И ПОЛОЧКИ -->
     <div class="schematic-viewport">
@@ -193,9 +207,12 @@
         <span class="panel-cluster-tag" id="panelTag">🟦 Синяя сота · Автоматика и теплоэнергетика</span>
         <span id="panelSub" style="font-size:12px;color:var(--muted)">Специальности группы наладчиков</span>
       </div>
-      <p class="panel-desc" id="panelDesc">
-        Здесь учатся управлять работой промышленного оборудования и обеспечивать здания теплом. Специалисты настраивают автоматику, обслуживают котлы, насосы и системы отопления.
-      </p>
+      <details class="panel-details" open>
+        <summary>О направлении</summary>
+        <p class="panel-desc" id="panelDesc">
+          Здесь учатся управлять работой промышленного оборудования и обеспечивать здания теплом. Специалисты настраивают автоматику, обслуживают котлы, насосы и системы отопления.
+        </p>
+      </details>
       <div class="panel-actions" id="panelActions">
         <a href="specialties/kip/index.html" class="btn-play">
           <span>Войти в цех КИП</span>
@@ -532,6 +549,7 @@
       document.querySelectorAll('.spec-node').forEach(n => n.classList.remove('selected'));
 
       renderPanel(clusterKey);
+      document.dispatchEvent(new CustomEvent('sota:selection', { detail: { key: clusterKey } }));
       document.querySelectorAll('.mobile-spec-list button').forEach(button => button.setAttribute('aria-pressed', 'false'));
       animateSelection(clusterKey);
       playChime(clusterKey, 0.05);
@@ -553,6 +571,7 @@
       if (activeNode) activeNode.classList.add('selected');
 
       renderPanel(key);
+      document.dispatchEvent(new CustomEvent('sota:selection', { detail: { key } }));
       document.querySelectorAll('.mobile-spec-list button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.spec === key)));
       animateSelection(key);
 
@@ -591,10 +610,10 @@
       });
     });
 
-    const compactMenu = window.matchMedia('(max-width: 760px)');
+    const compactMenu = window.matchMedia('(max-width: 1100px)');
     function fitMenuDiagram(){
       document.querySelector('.schematic-svg').setAttribute('viewBox',
-        '-155 -68 575 460');
+        compactMenu.matches ? '0 38 244 240' : '-155 -68 575 460');
     }
     compactMenu.addEventListener('change', fitMenuDiagram);
     fitMenuDiagram();

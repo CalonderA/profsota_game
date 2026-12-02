@@ -168,7 +168,7 @@ window.openPServerGame = function(done,cancel){
   clearDrag();solved=false;slots=[];values=[];activeSlot=0;const step=P_SERVER_STEPS[stage];
   q('.p-progress').textContent='Этап '+(stage+1)+' / '+P_SERVER_STEPS.length;q('.p-stage-title').textContent=step.title;
   q('.p-task').replaceChildren();
-  ('Дополните скрипт: '+step.goal).split(/(\/home\/admin|languages|fr\.lang|ru\.lang|en\.lang)/g).forEach((part,i)=>{
+  (['Давай начнём! Открой папку languages из /home/admin — там лежат языковые файлы. Выбери команду для пропуска и нажми «Проверить».', 'Теперь удали только французский файл fr.lang. Сохрани ru.lang и en.lang — они нам ещё нужны!', 'Остался последний шаг! Вернись из languages в /home/admin. Выбери команду перехода в родительскую папку.'][stage]).split(/(\/home\/admin|languages|fr\.lang|ru\.lang|en\.lang)/g).forEach((part,i)=>{
    if(i%2){const badge=document.createElement('code');badge.className='p-linux-inline-code';badge.textContent=part;q('.p-task').appendChild(badge);}
    else q('.p-task').appendChild(document.createTextNode(part));
   });
