@@ -58,8 +58,7 @@
       return;
     }
     const target = selection ? document.querySelector('#panelActions a')
-      : window.matchMedia('(max-width: 1100px)').matches
-        ? document.querySelector('.mobile-spec-list .sota-option') : document.querySelector('.spec-node.sota-option');
+      : document.querySelector('.spec-node.sota-option');
     target?.scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth', block: 'center' });
     target?.focus({ preventScroll: true });
   });

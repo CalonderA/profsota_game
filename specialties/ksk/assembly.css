@@ -102,8 +102,7 @@
 .assembly-board .incorrect { border-color: #ffa19d; }
 .assembly-board .assembly-hinted { border: 2px solid #ffcf76; box-shadow: 0 0 10px #ffcf7680; }
 .assembly-show-hint footer {
- position: sticky;
- bottom: 0;
+ position: relative;
  z-index: 1;
  padding: 8px 10px;
  border: 1px solid #aa8650;
@@ -111,7 +110,6 @@
  background: #202a30;
  font-size: 14px;
 }
-.assembly-show-hint:has(.assembly-drag) footer { position: static; }
 .assembly-board .over { border-style: solid; background: #36caff3a; box-shadow: 0 0 14px #35c8ff; }
 .assembly-board button:disabled { cursor: default; border-color: transparent; box-shadow: none; background: transparent; }
 .assembly-board button:disabled span { color: #aff4c7; }
@@ -146,7 +144,9 @@
 .ksk-assembly footer p { flex: 1 1 160px; }
 .assembly-count { color: #8fe8c3; }
 .assembly-show-hint .assembly-dismiss { border-color: #aa8650; background: #35312a; }
-.assembly-drag { position: fixed; z-index: 2; transform: translate(-50%,-110%); pointer-events: none; filter: drop-shadow(0 3px 4px #000b); }
+.assembly-drag { position: fixed; z-index: 4; transform: translate(-50%,-110%); pointer-events: none; filter: drop-shadow(0 3px 4px #000b); }
+.assembly-bank button.assembly-dragging { opacity: .4; cursor: grabbing; }
+@media(max-width:760px){.ksk-assembly{max-width:100%;margin:0;border-left:0;border-right:0}}
 @media (max-width: 520px) {
  .assembly-bank { grid-template-columns: repeat(2,minmax(0,1fr)); }
 
@@ -178,6 +178,6 @@
  .ksk-assembly{width:100vw;max-height:100dvh;border-radius:0;padding:12px 10px max(12px,env(safe-area-inset-bottom));scroll-padding:75px 0 130px}
  .ksk-assembly header{position:sticky;top:-12px;z-index:4;background:#101e2af5;padding:10px 0}.ksk-assembly h2{font-size:24px}
  .assembly-case{width:100%;margin:10px auto}.assembly-board button span{font-size:11px;white-space:nowrap}.assembly-bank{position:sticky;bottom:-12px;z-index:3;background:#101e2af5;padding:8px 0;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
- .assembly-bank button{min-height:78px;font-size:11px;padding:6px 3px;gap:6px;touch-action:pan-y}.assembly-bank .assembly-piece{max-width:42px}.ksk-assembly footer{margin-top:4px}.ksk-assembly footer p{font-size:13px}
+ .assembly-bank button{min-height:78px;font-size:11px;padding:6px 3px;gap:6px;touch-action:none}.assembly-bank .assembly-piece{max-width:42px}.ksk-assembly footer{margin-top:4px}.ksk-assembly footer p{font-size:13px}
  .assembly-board [data-slot="ssd"],.assembly-board [data-slot="gpu"]{min-height:32px}
 }

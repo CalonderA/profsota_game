@@ -409,6 +409,7 @@
           '<header class="tg-head">' +
             '<span class="tg-icon" aria-hidden="true">' + (opts.icon || '🛠️') + '</span>' +
             '<div class="tg-heading">' +
+              '<span class="tg-kicker">' + (theme === 'e' ? 'ЭЛЕКТРОУЧАСТОК' : 'ЛАБОРАТОРИЯ ЭЛЕКТРОНИКИ') + '</span>' +
               '<h2 id="tgPlayTitle">' + esc(opts.title || 'Мини-игра') + '</h2>' +
               (opts.intro ? '<p class="tg-intro">' + esc(opts.intro) + '</p>' : '') +
             '</div>' +
@@ -488,7 +489,7 @@
       },
       setProgress(done, total){
         progress.hidden = !total;
-        if (total) progress.textContent = 'Этап ' + Math.min(done + 1, total) + ' / ' + total;
+        if (total) progress.textContent = 'Готово: ' + Math.min(done, total) + ' / ' + total;
       },
       ok(text){ api.feedback(text || 'Верно!', 'ok'); },
       bad(text){ api.feedback(text || 'Ошибка!', 'bad'); },
@@ -507,6 +508,72 @@
         }, 1000);
       },
       onClose(fn){ if (fn) closeFns.push(fn); },
+      enableDrag(sources, targets, onDrop){
+        const slots = [...targets];
+        const scroll = q('.tg-scroll');
+        let drag = null;
+        const hit = (x, y) => slots.find(slot => !slot.disabled && slot.contains(document.elementFromPoint(x, y)));
+        function clear(){
+          if (!drag) return;
+          cancelAnimationFrame(drag.frame);
+          drag.preview?.remove();
+          drag.source.classList.remove('tg-drag-source');
+          slots.forEach(slot => slot.classList.remove('tg-drag-over'));
+          drag = null;
+        }
+        function follow(){
+          if (!drag?.preview) return;
+          const bounds = scroll.getBoundingClientRect();
+          if (drag.y < bounds.top + 70) scroll.scrollTop -= 8;
+          else if (drag.y > bounds.bottom - 50) scroll.scrollTop += 8;
+          const over = hit(drag.x, drag.y);
+          slots.forEach(slot => slot.classList.toggle('tg-drag-over', slot === over));
+          drag.frame = requestAnimationFrame(follow);
+        }
+        sources.forEach(source => {
+          let suppressClick = false;
+          source.classList.add('tg-draggable');
+          source.addEventListener('pointerdown', event => {
+            if (source.disabled || drag || !event.isPrimary || event.button !== 0 || closed) return;
+            suppressClick = false;
+            source.setPointerCapture(event.pointerId);
+            drag = { source, id: event.pointerId, x: event.clientX, y: event.clientY };
+          });
+          source.addEventListener('pointermove', event => {
+            if (drag?.id !== event.pointerId) return;
+            if (!drag.preview) {
+              if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+              suppressClick = true;
+              drag.preview = document.createElement('div');
+              drag.preview.className = source.className + ' tg-drag-preview';
+              drag.preview.innerHTML = source.innerHTML;
+              drag.preview.setAttribute('aria-hidden', 'true');
+              overlay.append(drag.preview);
+              source.classList.add('tg-drag-source');
+              drag.frame = requestAnimationFrame(follow);
+            }
+            event.preventDefault();
+            drag.x = event.clientX; drag.y = event.clientY;
+            drag.preview.style.left = drag.x + 'px';
+            drag.preview.style.top = drag.y + 'px';
+          });
+          source.addEventListener('pointerup', event => {
+            if (drag?.id !== event.pointerId) return;
+            const slot = drag.preview && hit(event.clientX, event.clientY);
+            clear();
+            if (slot) onDrop(source, slot);
+          });
+          for (const name of ['pointercancel', 'lostpointercapture']) source.addEventListener(name, event => {
+            if (drag?.id === event.pointerId) clear();
+          });
+          source.addEventListener('click', event => {
+            if (!suppressClick) return;
+            suppressClick = false;
+            event.preventDefault(); event.stopImmediatePropagation();
+          }, true);
+        });
+        closeFns.push(clear);
+      },
       isClosed(){ return closed; }
     };
 

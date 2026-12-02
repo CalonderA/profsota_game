@@ -4,17 +4,23 @@ const P_STATIONS = [
   {x:6,y:6,type:0}, {x:17,y:8,type:1}, {x:18,y:3,type:2},
   {x:8,y:12,type:3}
 ];
-const P_NAMES = ['DEV-01 · Приложения','NET-02 · Сети','SRV-03 · Сервер','GAME-04 · Игры'];
+const P_NAMES = ['Приложения','Сети','Сервер','Игры'];
 let pStoryActive = false;
 let pStoryGuide;
 let pStoryMessage = '';
 const P_STORY_ORDER = [2, 0, 1, 3];
-const P_STORY_TITLES = ['ПЕРВАЯ СТАНЦИЯ · СЕРВЕР', 'ВТОРАЯ СТАНЦИЯ · ПРИЛОЖЕНИЕ', 'ТРЕТЬЯ СТАНЦИЯ · СЕТЬ', 'ЧЕТВЁРТАЯ СТАНЦИЯ · ИГРА'];
+const P_STORY_TITLES = ['СЕРВЕР', 'ПРИЛОЖЕНИЕ', 'СЕТЬ', 'ИГРА'];
 const P_STORY_SUCCESS = [
-  'Ура! Сервер снова работает! Теперь отправляйся к DEV-01: создадим окно приложения «Калькулятор».',
-  'Здорово! Окно приложения готово — у тебя получилось! Идём к NET-02: подключим три компьютера к интернету через роутер.',
-  'Отлично! Все компьютеры в сети! Остался GAME-04: поможем герою игры двигаться вправо по нажатию D.',
+  'Ура! Сервер снова работает! А нас ждёт приложение «Калькулятор»: код есть, а окно ещё нужно настроить. Поможешь? Подойди к заданию «Приложения»!',
+  'Здорово! Окно приложения готово — у тебя получилось! Ой, а три компьютера ещё без интернета! Идём к заданию «Сети»: подключим их через роутер.',
+  'Отлично! Все компьютеры в сети! Но в игре застрял герой: нажимаем D, а вправо он не бежит. Подойди к заданию «Игры» — поможем ему добраться до флажка!',
   'Ура-а! Герой движется, игра работает! Все четыре станции пройдены. Я так рада нашим успехам! Подходи ко мне у выхода — завершим практику.'
+];
+const P_STORY_BRIEFS = [
+  'Калькулятору нужно рабочее окно! Давай настроим его размер, чтобы пользователь увидел приложение.',
+  'Ой, компьютеры ещё не подключены к интернету! Соберём сеть через роутер и вернём им связь.',
+  'Ой, что-то с серверами! Нам нужно исправить неполадки. Разберёмся в терминале шаг за шагом.',
+  'Герой застрял и ждёт нашей помощи! Исправим управление, чтобы по нажатию D он побежал вправо.'
 ];
 let pStoryStep = 0;
 let pStoryJoyTimer;
@@ -44,7 +50,7 @@ function createPSotaFace(emotion){
   return face;
 }
 
-window.beginPStoryStation = () => {
+window.beginPStoryStation = (type) => {
   if (!pStoryGuide) return;
   setPStoryEmotion('thinking');
   const overlay = document.querySelector('.p-algorithm-overlay');
@@ -53,6 +59,9 @@ window.beginPStoryStation = () => {
   const face = createPSotaFace('thinking');
   const task = header.querySelector('p');
   if (!task) return;
+  if (P_STORY_BRIEFS[type]) {
+    updatePStoryGuide(P_STORY_BRIEFS[type]);
+  }
   const brief = document.createElement('aside');
   brief.className = 'p-station-brief';
   brief.setAttribute('aria-label', 'Задание от Соты');
@@ -118,11 +127,11 @@ window.isPStoryActive = () => pStoryActive;
 window.isPStoryTarget = type => pStoryActive && type === P_STORY_ORDER[pStoryStep];
 window.isPStoryStationAvailable = type => !pStoryActive || (P_STORY_ORDER.includes(type) && P_STORY_ORDER.indexOf(type) <= pStoryStep);
 window.getPStoryTargetTitle = () => P_STORY_TITLES[pStoryStep] || '';
-window.getPStoryLockedHint = () => `Сота: сейчас идём к ${P_NAMES[P_STORY_ORDER[pStoryStep]]}.`;
+window.getPStoryLockedHint = () => `Сота: сейчас идём к заданию «${P_NAMES[P_STORY_ORDER[pStoryStep]]}».`;
 window.startPStoryRun = () => {
   pStoryStep = 0;
   pStoryActive = true;
-  updatePStoryGuide('Ой, что-то с серверами, нужно починить! Сначала иди к серверной SRV-03.');
+  updatePStoryGuide('Ой, что-то с серверами, нужно починить! Подойди к заданию «Сервер».');
   pStoryGuide.classList.remove('is-collapsed');
   pStoryGuide.querySelector('.p-story-avatar').setAttribute('aria-expanded', 'true');
   pStoryGuide.querySelector('.p-story-avatar').setAttribute('aria-label', 'Свернуть подсказку наставника');
@@ -138,7 +147,7 @@ window.completePStoryStation = type => {
 };
 window.cancelPStoryStation = () => {
   if (!pStoryActive) return;
-  updatePStoryGuide(`Эх, задание осталось незавершённым… Немного грустно. Давай попробуем ещё раз, когда будешь готов! Я жду тебя у ${P_NAMES[P_STORY_ORDER[pStoryStep]]}.`);
+  updatePStoryGuide(`Эх, задание осталось незавершённым… Немного грустно. Давай попробуем ещё раз, когда будешь готов! Я жду тебя у задания «${P_NAMES[P_STORY_ORDER[pStoryStep]]}».`);
   setPStoryEmotion('sad');
 };
 

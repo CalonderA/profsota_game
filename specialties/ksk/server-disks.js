@@ -92,7 +92,12 @@ window.openKskDisks=function(done,cancel){
   if(!drag||event.pointerId!==drag.id)return;
   drag.moved ||= Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>6;
   if(!drag.moved)return;
-  selected=drag.spare;render();drag.ghost.hidden=false;drag.ghost.style.left=`${event.clientX}px`;drag.ghost.style.top=`${event.clientY}px`;
+  event.preventDefault();
+  selected=drag.spare;
+  // Keep the rack in place while dragging: changing the instruction can resize it.
+  spares.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===selected)));
+  slots.forEach((node,i)=>node.classList.toggle('sd-target',states[i]==='empty'));
+  drag.ghost.hidden=false;drag.ghost.style.left=`${event.clientX}px`;drag.ghost.style.top=`${event.clientY}px`;
   const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.sd-slot');
   drag.ghost.classList.toggle('sd-invalid',!!target&&states[Number(target.dataset.slot)]!=='empty');
  });

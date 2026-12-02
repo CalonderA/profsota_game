@@ -28,7 +28,9 @@ const server = http.createServer((req, res) => {
       assert(await page.locator('.sota-character').evaluate(img => img.complete && img.naturalWidth > 0));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow');
       if (process.env.SOTA_SCREENSHOT_DIR) await page.screenshot({ path: path.join(process.env.SOTA_SCREENSHOT_DIR, `sota-${width}.png`), fullPage: true });
-      const choice = width > 1100 ? page.locator('#nodeKsk') : page.locator('.mobile-spec-list [data-spec="ksk"]');
+      assert.equal(await page.locator('.schematic-svg').getAttribute('viewBox'), '-155 -68 575 460');
+      for (const branch of await page.locator('.leader-line').all()) assert(await branch.isVisible());
+      const choice = page.locator('#nodeKsk');
       await choice.focus();
       await page.keyboard.press('Enter');
       assert.match(await page.locator('#sotaMessage').innerText(), /КСК/);

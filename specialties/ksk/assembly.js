@@ -121,6 +121,7 @@ window.openKskAssembly = function(done, cancel){
   if(!dragged)return;
   cancelAnimationFrame(dragged.frame);
   dragged.preview?.remove();
+  dragged.card.classList.remove('assembly-dragging');
   slots.forEach(slot=>slot.classList.remove('over'));
   dragged = null;
  }
@@ -138,7 +139,7 @@ window.openKskAssembly = function(done, cancel){
    if(dragged || !event.isPrimary || event.button !== 0 || card.disabled)return;
    keyboardPart = null;
    card.setPointerCapture(event.pointerId);
-   dragged = {id:event.pointerId,x:event.clientX,y:event.clientY};
+   dragged = {id:event.pointerId,card,x:event.clientX,y:event.clientY};
   };
   card.onpointermove = event=>{
    if(dragged?.id !== event.pointerId)return;
@@ -148,11 +149,13 @@ window.openKskAssembly = function(done, cancel){
     dragged.preview.className = 'assembly-drag';
     dragged.preview.append(card.querySelector('.assembly-piece').cloneNode(true));
     dragged.preview.setAttribute('aria-hidden','true');
+    card.classList.add('assembly-dragging');
     dialog.append(dragged.preview);
     dragged.frame = requestAnimationFrame(follow);
    }
    dragged.x = event.clientX;
    dragged.y = event.clientY;
+   event.preventDefault();
    dragged.preview.style.left = dragged.x+'px';
    dragged.preview.style.top = dragged.y+'px';
   };

@@ -675,3 +675,9 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 @media (max-width: 380px) {
   .mobile-spec-list { grid-template-columns: 1fr; }
 }
+@media (max-width: 600px) {
+  .schematic-svg .node-code, .schematic-svg .node-theme,
+  .schematic-svg .node-caption, .schematic-svg .node-divider { display: none; }
+  .schematic-svg .node-title { font-size: 30px; transform: translateX(43px); }
+  .schematic-svg .spec-node-bg { y: -21px; height: 84px; }
+}

@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{
     page.on('pageerror',e=>errors.push(e.message));
     const url=`http://127.0.0.1:${server.address().port}/specialties/ksk/index.html`;
     await page.goto(url);
-    const open=()=>page.evaluate(()=>{startGame();openQuestion(crystals.find(c=>c.stationType===4));});
+    const open=()=>page.evaluate(()=>{startGame();crystals.filter(c=>c.stationType<4).forEach(c=>c.done=true);openQuestion(crystals.find(c=>c.stationType===4));});
     await open();
     assert.equal(await page.locator('.nw-brand svg').count(),1);
     const hint=()=>page.locator('.nw-hint').textContent();
@@ -137,7 +137,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('.ksk-network').count(),0);
     const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     mobile.on('pageerror',e=>errors.push(e.message));await mobile.goto(url);
-    await mobile.evaluate(()=>{startGame();openQuestion(crystals.find(c=>c.stationType===4));});
+    await mobile.evaluate(()=>{startGame();crystals.filter(c=>c.stationType<4).forEach(c=>c.done=true);openQuestion(crystals.find(c=>c.stationType===4));});
     for(const [kind,place] of [['router','hub1'],['switch','hub2'],['server','rack']]){await mobile.locator(`[data-tool="${kind}"]`).tap();await mobile.locator(`[data-slot="${place}"]`).tap();}
     for(const [a,b] of [['internet:net','router:wan'],['router:lan','switch:1'],...['dev1','dev2','design1','design2','printer','server'].map((d,i)=>[d+':net','switch:'+(i+2)])]){await mobile.locator(`[data-port="${a}"]`).tap();await mobile.locator(`[data-port="${b}"]`).tap();}
     await mobile.locator('.nw-check').tap();assert.match(await mobile.locator('.nw-status').textContent(),/Сеть успешно/);

@@ -96,19 +96,20 @@ body.sota-ready #panelActions a { outline: 2px solid #7de8ff; outline-offset: 4p
   .header { margin: 0; }
   .header h1 { font-size: 21px; }
   .academy-badge, .header .sub { display: none; }
-  .schematic-viewport { grid-column: 2; grid-row: 3; margin: 0; aspect-ratio: 575 / 460; max-height: 220px; }
-  .schematic-viewport .spec-node, .schematic-viewport .leader-line, .schematic-viewport .leader-dot { display: none; }
-  .sota-guide { grid-column: 1; grid-row: 3; flex-direction: column-reverse; gap: 4px; }
+  .schematic-viewport { grid-column: 1 / -1; grid-row: 4; margin: 0; width: 100%; aspect-ratio: 575 / 460; max-height: none; }
+  .schematic-viewport .spec-node { opacity: 1; }
+  .schematic-viewport .leader-line { opacity: .8; }
+  .sota-guide { grid-column: 1 / -1; grid-row: 3; flex-direction: row; gap: 10px; }
   .sota-avatar { flex: 0 0 auto; width: 64px; height: 72px; }
   .sota-materialize { width: 44px; height: 44px; left: 10px; top: 14px; }
-  .sota-dialogue { flex: 0 0 auto; width: 100%; padding: 8px; border-radius: 12px; }
+  .sota-dialogue { flex: 1; min-width: 0; width: auto; padding: 8px; border-radius: 12px; }
   .sota-dialogue::before { left: calc(50% - 6px); top: auto; bottom: -8px; transform: rotate(-45deg); }
   .sota-dialogue::after { display: none; }
   .sota-dialogue-head { font-size: 11px; }
   .sota-dialogue p { margin: 4px 0 6px; font-size: 12px; line-height: 1.3; }
   .sota-next { width: 100%; padding: 6px 4px; font-size: 12px !important; min-height: 36px; }
   .sota-guide.is-collapsed .sota-dialogue { width: auto; }
-  .mobile-spec-list { grid-row: 4; order: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .mobile-spec-list { display: none; grid-row: 4; order: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .mobile-spec-list button { flex-direction: row; align-items: center; gap: 6px; padding: 7px 8px; min-height: 44px; border-radius: 10px; }
   .mobile-spec-list b { flex: 0 0 34px; font-size: 17px; }
   .mobile-spec-list span { display: none; }
@@ -135,7 +136,7 @@ body.sota-ready #panelActions a { outline: 2px solid #7de8ff; outline-offset: 4p
   #panelSub { display: none; }
 }
 @media (max-width: 380px) and (max-height: 700px) {
-  .schematic-viewport { height: 120px; aspect-ratio: auto; }
+  .schematic-viewport { height: auto; aspect-ratio: 575 / 460; }
   .sota-dialogue-head { display: none; }
   .sota-dialogue p { margin: 0; }
   .sota-avatar { width: 44px; height: 50px; }

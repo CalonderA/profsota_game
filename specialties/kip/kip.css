@@ -215,7 +215,7 @@
     .wires-instruct { font-size: 11.5px; }
     .wires-board { gap: 36px; padding: 10px 8px; min-height: 190px; }
     .wires-col { gap: 8px; }
-    .wires-col-title { font-size: 9.5px; }
+    .wires-col-title { font-size: 10px; white-space: normal; overflow: visible; text-overflow: clip; min-height: 28px; line-height: 1.4; }
     .wire-terminal { padding: 7px 8px; gap: 6px; min-height: 48px; border-radius: 8px; }
     .term-pin { width: 11px; height: 11px; border-width: 1.5px; }
     .term-info b { font-size: 11px; }

@@ -512,7 +512,7 @@ function openEPanel(done, cancel){
     theme: 'e',
     icon: '⚡',
     title: 'Сборка распределительного щита',
-    intro: 'Поставь автоматы на ДИН-рейку, затем включи щит — загорится свет!',
+    intro: 'Перетащи детали на ДИН-рейку или выбери деталь и нажми на место. Затем включи щит!',
     memo: [
       ['Порядок', '№1 вводной автомат → №2 УЗО (защита людей) → №3 розетки C16 → №4 свет C10.'],
       ['УЗО', 'Отключает при утечке 30 мА — защищает человека.'],
@@ -587,6 +587,10 @@ function openEPanel(done, cancel){
       });
       area.querySelectorAll('.tg-mount').forEach((m) => {
         m.onclick = () => mountClick(m, Number(m.dataset.slot));
+      });
+      api.enableDrag(area.querySelectorAll('[data-part]'), area.querySelectorAll('.tg-mount'), (source, slot) => {
+        pickPart(source, parts.find(part => part.id === source.dataset.part));
+        mountClick(slot, Number(slot.dataset.slot));
       });
     },
     onDone: done, onCancel: cancel

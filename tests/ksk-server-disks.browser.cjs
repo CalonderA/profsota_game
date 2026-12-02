@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
   const page=await browser.newPage({viewport:{width:1366,height:768}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const url=`http://127.0.0.1:${server.address().port}/specialties/ksk/index.html`;
-  await page.goto(url);await page.evaluate(()=>{startGame();openQuestion(crystals.find(c=>c.stationType===2));});
+  await page.goto(url);await page.evaluate(()=>{startGame();crystals.filter(c=>c.stationType<2).forEach(c=>c.done=true);openQuestion(crystals.find(c=>c.stationType===2));});
   const slot=i=>page.locator(`[data-slot="${i}"]`),spare=i=>page.locator(`[data-spare="${i}"]`);
   assert.equal(await page.locator('.sd-slot').count(),18);
   const failed=await page.locator('[data-state=failed]').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.slot)));
@@ -62,7 +62,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('.sd-close').click();await page.locator('[data-exit=accept]').click();await page.waitForTimeout(1400);
   assert.deepEqual(await page.evaluate(()=>[testDone,testCancel]),[0,1]);
   const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});mobile.on('pageerror',e=>errors.push(e.message));
-  await mobile.goto(url);await mobile.evaluate(()=>{startGame();openQuestion(crystals.find(c=>c.stationType===2));});
+  await mobile.goto(url);await mobile.evaluate(()=>{startGame();crystals.filter(c=>c.stationType<2).forEach(c=>c.done=true);openQuestion(crystals.find(c=>c.stationType===2));});
   const touchSession=await mobile.context().newCDPSession(mobile);
   for(let i=0;i<3;i++){
    const target=await mobile.locator('[data-state=failed]').first().getAttribute('data-slot');

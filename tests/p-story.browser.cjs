@@ -24,8 +24,10 @@ const server = http.createServer((req, res) => {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/specialties/p/index.html`);
     await page.evaluate(() => startGame());
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.deepEqual(errors, [], 'highlighted equipment must render without interrupting the frame');
 
-    assert.equal(await page.locator('.p-story-message').innerText(), 'Ой, что-то с серверами, нужно починить! Сначала иди к серверной SRV-03.');
+    assert.equal(await page.locator('.p-story-message').innerText(), 'Ой, что-то с серверами, нужно починить! Подойди к заданию «Сервер».');
     assert.equal(await page.evaluate(() => window.isPStoryTarget(2)), true);
     assert.equal(await page.evaluate(() => window.isPStoryStationAvailable(0)), false);
     await page.evaluate(() => openQuestion(crystals.find(station => station.stationType === 0)));
@@ -72,15 +74,17 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('.p-story-avatar').evaluate(node => node.classList.contains('is-celebrating')), false);
     assert.equal(await page.locator('.p-story-message').innerText(), '...');
     await page.locator('.p-story-avatar').click();
-    assert.match(await page.locator('.p-story-message').innerText(), /грустно.*DEV-01/);
+    assert.match(await page.locator('.p-story-message').innerText(), /грустно.*Приложения/);
     await page.locator('.p-story-avatar').click();
     assert.equal(await page.evaluate(() => window.isPStoryTarget(0)), true, 'cancellation does not advance the story');
     await page.evaluate(() => openQuestion(crystals.find(station => station.stationType === 0)));
     await page.locator('.p-app-hint summary').click();
+    await page.waitForFunction(() => document.querySelector('.p-station-brief .p-sota-face').dataset.emotion === 'hint');
     assert.match(await page.locator('#pStationTask').innerText(), /Давай создадим.*400 × 300/);
     assert.equal(await page.locator('.p-station-brief .p-sota-face').getAttribute('data-emotion'), 'hint');
     assert(await page.locator('.p-app-hint .p-sota-face').isVisible());
     await page.locator('.p-app-hint summary').click();
+    await page.waitForFunction(() => document.querySelector('.p-station-brief .p-sota-face').dataset.emotion === 'thinking');
     assert.equal(await page.locator('.p-station-brief .p-sota-face').getAttribute('data-emotion'), 'thinking');
     await page.locator('.p-app-choices label').filter({ hasText: 'frame.setSize(400, 300);' }).click();
     await page.locator('.p-app-run').click();
@@ -89,13 +93,13 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('.p-story-avatar .p-sota-face').getAttribute('aria-label'), 'Сота радуется');
     assert.equal(await page.locator('.p-story-message').innerText(), '...', 'completion preserves collapsed preference');
     await page.locator('.p-story-avatar').click();
-    assert.match(await page.locator('.p-story-message').innerText(), /NET-02/);
+    assert.match(await page.locator('.p-story-message').innerText(), /Сети/);
     assert.equal(await page.evaluate(() => window.isPStoryTarget(1)), true);
     assert.equal(await page.evaluate(() => window.isPStoryStationAvailable(3)), false);
     assert.equal(await page.evaluate(() => window.isPStoryStationAvailable(2)), true, 'completed stations do not become locked');
     await page.evaluate(() => openQuestion(crystals.find(station => station.stationType === 3)));
     assert.equal(await page.locator('.p-algorithm-overlay').count(), 0);
-    assert.match(await page.locator('#toast').innerText(), /NET-02/);
+    assert.match(await page.locator('#toast').innerText(), /Сети/);
     await page.evaluate(() => openQuestion(crystals.find(station => station.stationType === 1)));
     assert.match(await page.locator('#pStationTask').innerText(), /Помоги мне подключить три компьютера/);
     for (const [position, device] of [0, 2, 3, 4].entries()) {
@@ -107,9 +111,9 @@ const server = http.createServer((req, res) => {
       await page.mouse.up();
     }
     await page.locator('.p-network-finish').click();
-    assert.match(await page.locator('.p-story-message').innerText(), /GAME-04/);
+    assert.match(await page.locator('.p-story-message').innerText(), /Игры/);
     assert.equal(await page.evaluate(() => window.isPStoryTarget(3)), true);
-    assert.match(await page.evaluate(() => window.getPStoryTargetTitle()), /ЧЕТВЁРТАЯ/);
+    assert.equal(await page.evaluate(() => window.getPStoryTargetTitle()), 'ИГРА');
     await page.evaluate(() => openQuestion(crystals.find(station => station.stationType === 3)));
     await page.locator('.p-app-choices label').filter({ hasText: 'rb.velocity = new Vector2(speed, rb.velocity.y);' }).click();
     assert.match(await page.locator('#pStationTask').innerText(), /Помоги мне оживить героя/);
@@ -130,7 +134,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('.p-story-avatar').getAttribute('aria-expanded'), 'true');
     assert.equal(await page.locator('.p-story-guide').getAttribute('data-emotion'), 'neutral');
     assert.equal(await page.locator('.p-story-avatar .p-sota-face').getAttribute('data-emotion'), 'neutral');
-    assert.match(await page.locator('.p-story-message').innerText(), /SRV-03/);
+    assert.match(await page.locator('.p-story-message').innerText(), /Сервер/);
     assert.deepEqual(errors, []);
     await page.close();
     console.log('PASS programmer story: four stations, cancellation, locks, joy, collapse, mobile, reduced motion, and restart');

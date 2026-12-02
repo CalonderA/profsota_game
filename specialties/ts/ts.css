@@ -385,3 +385,12 @@
     .dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px)}
     #controls{gap:6px}
   }
+  @media(max-width:520px){
+    .pipe-shell{min-width:0;max-width:100%;padding:12px}
+    .pipe-arena-wrap{min-width:0;min-height:0;padding:16px 10px}
+    .pipe-grid{width:min(100%,252px);aspect-ratio:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:6px;margin:30px 0}
+    .pipe-port{font-size:10px;transform:none;top:auto}
+    .pipe-port-in{left:0;right:auto;bottom:calc(100% + 6px)}
+    .pipe-port-out{left:auto;right:0;top:calc(100% + 6px)}
+    .pipe-inout{max-width:100%;padding:6px 8px;gap:6px;flex-wrap:wrap}
+  }

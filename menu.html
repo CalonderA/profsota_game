@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>СОТА — Выбор специальности</title>
-    <link rel="stylesheet" href="shared/css/menu.css?v=20261202_readable">
-    <link rel="stylesheet" href="shared/css/sota-guide.css?v=20261202_flight">
-    <script defer src="shared/js/sota-guide.js?v=20261202_readable"></script>
+    <link rel="stylesheet" href="shared/css/menu.css?v=20261203_responsive">
+    <link rel="stylesheet" href="shared/css/sota-guide.css?v=20261202_mobile_branches">
+    <script defer src="shared/js/sota-guide.js?v=20261202_mobile_branches"></script>
 </head>
 <body>
 
@@ -460,17 +460,6 @@
       const data = SPEC_DATA[key];
       const cluster = document.querySelector(`.cluster-${data.cluster}`);
       const node = document.getElementById(`node${key.charAt(0).toUpperCase() + key.slice(1)}`);
-      if (compactMenu.matches){
-        const cards = node
-          ? [document.querySelector(`.mobile-spec-list [data-spec="${key}"]`)]
-          : [...document.querySelectorAll('.mobile-spec-list button')].filter(button => SPEC_DATA[button.dataset.spec].cluster === data.cluster);
-        cards.forEach(card => selectionEffects.push(animateMenuElement(card,
-          [{ opacity: .65, transform: 'translateY(3px)' }, { opacity: 1, transform: 'translateY(0)' }],
-          { duration: 260 })));
-        selectionEffects.push(animateMenuElement(cluster?.querySelector('.hex-hit'),
-          [{ opacity: .4 }, { opacity: 1 }], { duration: 320 }));
-        return;
-      }
       const paths = node ? [node.previousElementSibling] : [...cluster.querySelectorAll('.leader-line')];
       paths.forEach(path => {
         if (!path?.matches('.leader-line')) return;
@@ -492,7 +481,7 @@
       document.querySelectorAll('#sotaPureHexagons polygon').forEach((hex, i) => {
         animateMenuElement(hex, [{opacity:0}, {opacity:1}], {duration:380, delay:i*70, fill:'backwards'});
       });
-      if (!compactMenu.matches) {
+      {
         document.querySelectorAll('.leader-line').forEach((path, i) => {
           const length = path.getTotalLength();
           animateMenuElement(path,
@@ -501,7 +490,7 @@
             {duration:420, delay:160+i*45, fill:'backwards'});
         });
       }
-      document.querySelectorAll(compactMenu.matches ? '.mobile-spec-list button' : '.spec-node').forEach((card, i) => {
+      document.querySelectorAll('.spec-node').forEach((card, i) => {
         animateMenuElement(card, [{opacity:0}, {opacity:getComputedStyle(card).opacity}],
           {duration:340, delay:300+i*45, fill:'backwards'});
       });
@@ -610,13 +599,6 @@
       });
     });
 
-    const compactMenu = window.matchMedia('(max-width: 1100px)');
-    function fitMenuDiagram(){
-      document.querySelector('.schematic-svg').setAttribute('viewBox',
-        compactMenu.matches ? '0 38 244 240' : '-155 -68 575 460');
-    }
-    compactMenu.addEventListener('change', fitMenuDiagram);
-    fitMenuDiagram();
     revealMenu();
 
     let toastTimer = null;

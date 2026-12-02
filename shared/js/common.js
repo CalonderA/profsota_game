@@ -18,7 +18,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
   const WALL = 1, FLOOR = 0;
 
   const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
+  let ctx = canvas.getContext('2d');
   window.ctx = ctx;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -704,7 +704,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
       else if (reuMinigame) window.startReuStation(crystal.stationType, completedMines, completeStation, cancelStationMinigame);
       else {
         window.startPStation(crystal.stationType, completedMines, completeStation, cancelStationMinigame);
-        window.beginPStoryStation?.();
+        window.beginPStoryStation?.(crystal.stationType);
       }
       window.WorkshopGuide?.station(crystal);
       return;
@@ -1234,7 +1234,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     }
     const specCfg = SPECS[currentSpec] || SPECS.kip;
     el('endTitle').textContent = 'Поздравляем! Вы дошли до СОТЫ!';
-    el('endText').textContent = 'Все 5 практических заданий лаборатории успешно выполнены! Награда за отличную смену: +' + bonus + ' очков.';
+    el('endText').textContent = 'Все задания лаборатории успешно выполнены (' + needed + '/' + needed + ')! Награда за отличную смену: +' + bonus + ' очков.';
     if (el('endFloorName')) el('endFloorName').textContent = specCfg.floorName || 'Лаборатория';
     if (el('endStationName')) el('endStationName').textContent = specCfg.unitName || 'Станции';
     el('endDepth').textContent = '1/1';
@@ -1495,7 +1495,7 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     updateHUD();
     const specCfg = SPECS[currentSpec] || SPECS.kip;
     toast(currentSpec === 'p'
-      ? 'Сота ждёт тебя в IT-центре. Сначала — серверная SRV-03.'
+      ? 'Сота ждёт тебя в IT-центре. Подойди к заданию «Сервер».'
       : 'Добро пожаловать в ' + specCfg.title + '! Обслужите 5 рабочих станций.');
   }
 
@@ -2655,6 +2655,52 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     }
   }
 
+  function isGuideTarget(c){
+    return !c.done && ((currentSpec === 'p' && window.isPStoryTarget?.(c.stationType ?? 0)) || window.WorkshopGuide?.isTarget(c));
+  }
+
+  const stationHighlightLayer = document.createElement('canvas');
+  stationHighlightLayer.width = stationHighlightLayer.height = 320;
+  const stationHighlightContext = stationHighlightLayer.getContext('2d', { willReadFrequently: true });
+  const stationOutline = document.createElement('canvas');
+  stationOutline.width = stationOutline.height = 320;
+  const stationOutlineContext = stationOutline.getContext('2d');
+  let stationOutlineKey = '';
+
+  function drawHighlightedEquipment(render, key){
+    const mainContext = ctx;
+    stationHighlightContext.clearRect(0, 0, 320, 320);
+    stationHighlightContext.save();
+    stationHighlightContext.translate(160, 200);
+    // Render only the equipment, without its badge or nameplate.
+    try {
+      ctx = stationHighlightContext;
+      render();
+    } finally {
+      ctx = mainContext;
+      stationHighlightContext.restore();
+    }
+    if (stationOutlineKey !== key) {
+      const mask = stationHighlightContext.getImageData(0, 0, 320, 320);
+      for (let i = 0; i < mask.data.length; i += 4) {
+        // Exclude translucent floor shadows and decorative glows from the contour.
+        const opaque = mask.data[i + 3] >= 220;
+        mask.data[i] = 125;
+        mask.data[i + 1] = 232;
+        mask.data[i + 2] = 255;
+        mask.data[i + 3] = opaque ? 255 : 0;
+      }
+      stationOutlineContext.putImageData(mask, 0, 0);
+      stationOutlineKey = key;
+    }
+    ctx.save();
+    for (const [dx, dy] of [[-2,0],[2,0],[0,-2],[0,2],[-2,-2],[-2,2],[2,-2],[2,2]]) {
+      ctx.drawImage(stationOutline, -160 + dx, -200 + dy);
+    }
+    ctx.drawImage(stationHighlightLayer, -160, -200);
+    ctx.restore();
+  }
+
   function drawStation(c, now){
     const px = c.x * TILE + TILE / 2;
     const py = c.y * TILE + TILE / 2;
@@ -2687,13 +2733,17 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
 
     // 3. Отрисовка специализированного оборудования (гарантированная)
     if (pStoryLocked) ctx.globalAlpha = 0.38;
-    if (window.STATION_RENDERERS && window.STATION_RENDERERS[currentSpec]){
-      window.STATION_RENDERERS[currentSpec](stType, done, hard, now, c.seed);
-    } else if (currentSpec === 'ts'){
-      drawTSStationInternal(stType, done, hard, now, c.seed);
-    } else {
-      drawKIPStationInternal(stType, done, hard, now, c.seed);
-    }
+    const renderEquipment = () => {
+      if (window.STATION_RENDERERS && window.STATION_RENDERERS[currentSpec]){
+        window.STATION_RENDERERS[currentSpec](stType, done, hard, now, c.seed);
+      } else if (currentSpec === 'ts'){
+        drawTSStationInternal(stType, done, hard, now, c.seed);
+      } else {
+        drawKIPStationInternal(stType, done, hard, now, c.seed);
+      }
+    };
+    if (pStoryTarget && !done) drawHighlightedEquipment(renderEquipment, currentSpec + ':' + stType + ':' + c.seed);
+    else renderEquipment();
     ctx.globalAlpha = 1;
 
     // Маркер задания располагается на оборудовании, а не над ним.
@@ -4108,8 +4158,14 @@ window.registerStationRenderer = function(spec, fn){ window.STATION_RENDERERS[sp
     }
 
     for (const c of crystals){
-      if (c.done || !seen[c.y][c.x]) continue;
-      ctx.fillStyle = c.cracked ? '#b08a5e' : (c.hard ? '#c79bff' : '#f59e0b');
+      const target = isGuideTarget(c);
+      if (c.done || (!target && !seen[c.y][c.x])) continue;
+      if (target) {
+        ctx.strokeStyle = '#7de8ff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x0 + c.x * cell - 3, y0 + c.y * cell - 3, cell + 6, cell + 6);
+      }
+      ctx.fillStyle = target ? '#b9f5ff' : c.cracked ? '#b08a5e' : (c.hard ? '#c79bff' : '#f59e0b');
       ctx.fillRect(x0 + c.x * cell - 0.5, y0 + c.y * cell - 0.5, cell + 1, cell + 1);
     }
     if (seen[exitCell.y][exitCell.x]){
