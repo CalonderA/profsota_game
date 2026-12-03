@@ -29,6 +29,7 @@
 .sota-guide [hidden] { display: none; }
 .sota-guide.is-collapsed .sota-dialogue { flex: 0 0 auto; padding: 8px 20px; }
 .sota-guide.is-collapsed .sota-dialogue-head,
+.sota-guide[data-stage="choosing"] .sota-next,
 .sota-guide.is-collapsed .sota-next { display: none; }
 .sota-guide.is-collapsed .sota-dialogue p { margin: 0; min-height: 0; font-size: 24px; line-height: 1.2; letter-spacing: 3px; }
 body.sota-choosing .spec-node.sota-option .spec-node-bg { stroke: #7de8ff; stroke-width: 2; animation: sota-highlight 2s ease-in-out infinite; }
